@@ -33,12 +33,11 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
     private final Map<String, AttrDef> attrDefs = new LinkedHashMap<String, AttrDef>();
     private final Map<String, StoneType> stones = new LinkedHashMap<String, StoneType>();
     private final Set<Material> refinable = EnumSet.noneOf(Material.class);
+    private final StarTable starTable = new StarTable();
     private FileConfiguration messages;
-    private RefineService service;
     private EquipmentListener equipmentListener;
 
     private int refineSeconds = 8;
-    private int maxStars = 30;
     private int failLoss = 1;
 
     @Override
@@ -46,22 +45,20 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
         copyResource("config.yml");
         copyResource("items.yml");
         copyResource("stones.yml");
+        copyResource("stars.yml");
         copyResource("messages.yml");
         loadAll();
         equipmentListener = new EquipmentListener(this);
         getServer().getPluginManager().registerEvents(equipmentListener, this);
         getServer().getPluginManager().registerEvents(new FurnaceListener(this), this);
-        service = new RefineService(this);
-        service.start();
+        registerRecipes();
         getCommand("cl").setExecutor(this);
         getLogger().info("Refine enabled: " + attrDefs.size() + " attributes, " + stones.size() + " stones");
     }
 
     @Override
     public void onDisable() {
-        if (service != null) {
-            service.stop();
-        }
+        // 配方随服务器关闭自动失效
     }
 
     /** 用 UTF-8 原样拷贝内置配置，避免平台默认编码把中文读坏 */
@@ -86,7 +83,7 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
     public void loadAll() {
         FileConfiguration cfg = loadYaml("config.yml");
         refineSeconds = Math.max(1, cfg.getInt("settings.refine-seconds", 8));
-        maxStars = Math.max(1, cfg.getInt("settings.max-stars", 30));
+        starTable.maxStars = Math.max(1, cfg.getInt("settings.max-stars", 18));
         failLoss = Math.max(0, cfg.getInt("settings.fail-star-loss", 1));
 
         refinable.clear();
@@ -146,7 +143,50 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
             }
         }
 
+        // 星数属性表
+        starTable.defaults.clear();
+        starTable.items.clear();
+        YamlConfiguration starCfg = loadYaml("stars.yml");
+        starTable.maxStars = Math.max(1, starCfg.getInt("max-stars", 18));
+        ConfigurationSection defs = starCfg.getConfigurationSection("default");
+        if (defs != null) {
+            for (String key : defs.getKeys(false)) {
+                int star;
+                try {
+                    star = Integer.parseInt(key);
+                } catch (NumberFormatException e) {
+                    continue;
+                }
+                starTable.defaults.put(star, readAttrMap(defs.getConfigurationSection(key)));
+            }
+        }
+        ConfigurationSection itemsSec = starCfg.getConfigurationSection("items");
+        if (itemsSec != null) {
+            for (String matName : itemsSec.getKeys(false)) {
+                Material mat = parseMaterial(matName);
+                if (mat == null) {
+                    continue;
+                }
+                Map<Integer, Map<String, Integer>> levels = new LinkedHashMap<Integer, Map<String, Integer>>();
+                ConfigurationSection lv = itemsSec.getConfigurationSection(matName);
+                if (lv != null) {
+                    for (String key : lv.getKeys(false)) {
+                        int star;
+                        try {
+                            star = Integer.parseInt(key);
+                        } catch (NumberFormatException e) {
+                            continue;
+                        }
+                        levels.put(star, readAttrMap(lv.getConfigurationSection(key)));
+                    }
+                }
+                starTable.items.put(mat, levels);
+            }
+        }
+
         messages = loadYaml("messages.yml");
+        getLogger().info("星数表: 最高 " + starTable.maxStars + " 星, 默认 "
+                + starTable.defaults.size() + " 级, 物品覆盖 " + starTable.items.size() + " 种");
         getLogger().info("配置已加载");
     }
 
@@ -202,16 +242,37 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
         return refineSeconds;
     }
 
+
+    private Map<String, Integer> readAttrMap(ConfigurationSection sec) {
+        Map<String, Integer> map = new LinkedHashMap<String, Integer>();
+        if (sec == null) {
+            return map;
+        }
+        for (String key : sec.getKeys(false)) {
+            map.put(key, sec.getInt(key));
+        }
+        return map;
+    }
+
+    public StarTable getStarTable() {
+        return starTable;
+    }
+
     public int getMaxStars() {
-        return maxStars;
+        return starTable.maxStars;
     }
 
     public int getFailLoss() {
         return failLoss;
     }
 
-    public RefineService getService() {
-        return service;
+    /** 给所有可淬炼物品注册原版熔炉配方（输入自己），这样才有原版进度条与产物格 */
+    private void registerRecipes() {
+        for (Material material : refinable) {
+            org.bukkit.inventory.FurnaceRecipe recipe =
+                    new org.bukkit.inventory.FurnaceRecipe(new ItemStack(material), material);
+            Bukkit.addRecipe(recipe);
+        }
     }
 
     public EquipmentListener getEquipmentListener() {

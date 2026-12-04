@@ -1,4 +1,4 @@
 out/
 stage/
 *.class
-!Refine-*.jar
+*.jar

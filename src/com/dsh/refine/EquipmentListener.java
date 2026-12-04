@@ -48,7 +48,11 @@ public class EquipmentListener implements Listener {
         if (item == null) {
             return;
         }
-        for (Map.Entry<String, Integer> e : ItemUtil.getAttrs(item).entrySet()) {
+        int stars = ItemUtil.getStars(item);
+        if (stars <= 0) {
+            return;
+        }
+        for (Map.Entry<String, Integer> e : plugin.getStarTable().attrsFor(item.getType(), stars).entrySet()) {
             Integer old = sum.get(e.getKey());
             sum.put(e.getKey(), (old == null ? 0 : old) + e.getValue());
         }

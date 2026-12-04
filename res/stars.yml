@@ -1,0 +1,38 @@
+# ============ 星数属性表 ============
+# 每一星的属性都是固定值，不再随机；物品名字/ID 不会改变，只在 Lore 里显示。
+# max-stars：最高星数，到顶后无法继续淬炼
+max-stars: 18
+
+# 默认表：所有没单独配置的物品种类都按这里的数值
+# 数值 = 该星数时提供的属性加成（会直接参与战斗计算）
+default:
+  1:  {attack-damage: 15,  crit-chance: 1,  crit-damage: 5,   ice-chance: 0,  armor: 4,  defense: 2,  max-health: 3,  movement-speed: 0}
+  2:  {attack-damage: 30,  crit-chance: 2,  crit-damage: 10,  ice-chance: 1,  armor: 8,  defense: 4,  max-health: 6,  movement-speed: 1}
+  3:  {attack-damage: 45,  crit-chance: 3,  crit-damage: 15,  ice-chance: 1,  armor: 12, defense: 6,  max-health: 9,  movement-speed: 1}
+  4:  {attack-damage: 60,  crit-chance: 4,  crit-damage: 20,  ice-chance: 2,  armor: 16, defense: 8,  max-health: 12, movement-speed: 2}
+  5:  {attack-damage: 75,  crit-chance: 5,  crit-damage: 25,  ice-chance: 2,  armor: 20, defense: 10, max-health: 15, movement-speed: 2}
+  6:  {attack-damage: 90,  crit-chance: 6,  crit-damage: 30,  ice-chance: 3,  armor: 24, defense: 12, max-health: 18, movement-speed: 3}
+  7:  {attack-damage: 105, crit-chance: 7,  crit-damage: 35,  ice-chance: 3,  armor: 28, defense: 14, max-health: 21, movement-speed: 3}
+  8:  {attack-damage: 120, crit-chance: 8,  crit-damage: 40,  ice-chance: 4,  armor: 32, defense: 16, max-health: 24, movement-speed: 4}
+  9:  {attack-damage: 135, crit-chance: 9,  crit-damage: 45,  ice-chance: 4,  armor: 36, defense: 18, max-health: 27, movement-speed: 4}
+  10: {attack-damage: 150, crit-chance: 10, crit-damage: 50,  ice-chance: 5,  armor: 40, defense: 20, max-health: 30, movement-speed: 5}
+  11: {attack-damage: 165, crit-chance: 11, crit-damage: 55,  ice-chance: 5,  armor: 44, defense: 22, max-health: 33, movement-speed: 5}
+  12: {attack-damage: 180, crit-chance: 12, crit-damage: 60,  ice-chance: 6,  armor: 48, defense: 24, max-health: 36, movement-speed: 6}
+  13: {attack-damage: 195, crit-chance: 13, crit-damage: 65,  ice-chance: 6,  armor: 52, defense: 26, max-health: 39, movement-speed: 6}
+  14: {attack-damage: 210, crit-chance: 14, crit-damage: 70,  ice-chance: 7,  armor: 56, defense: 28, max-health: 42, movement-speed: 7}
+  15: {attack-damage: 225, crit-chance: 15, crit-damage: 75,  ice-chance: 7,  armor: 60, defense: 30, max-health: 45, movement-speed: 7}
+  16: {attack-damage: 240, crit-chance: 16, crit-damage: 80,  ice-chance: 8,  armor: 64, defense: 32, max-health: 48, movement-speed: 8}
+  17: {attack-damage: 255, crit-chance: 17, crit-damage: 85,  ice-chance: 8,  armor: 68, defense: 34, max-health: 51, movement-speed: 8}
+  18: {attack-damage: 270, crit-chance: 18, crit-damage: 90,  ice-chance: 9,  armor: 72, defense: 36, max-health: 54, movement-speed: 9}
+
+# 单独物品覆盖：格式 物品: 星数: {属性}
+# 没写到的星数会自动回落到上面的 default 表
+items:
+  DIAMOND_SWORD:
+    1:  {attack-damage: 20, crit-chance: 1, crit-damage: 6}
+    2:  {attack-damage: 40, crit-chance: 2, crit-damage: 12}
+    3:  {attack-damage: 60, crit-chance: 3, crit-damage: 18}
+  DIAMOND_CHESTPLATE:
+    1:  {armor: 6,  defense: 3, max-health: 4}
+    2:  {armor: 12, defense: 6, max-health: 8}
+    3:  {armor: 18, defense: 9, max-health: 12}

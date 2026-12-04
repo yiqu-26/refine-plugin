@@ -1,6 +1,6 @@
 name: Refine
 main: com.dsh.refine.RefinePlugin
-version: 1.0.0
+version: 1.1.0
 author: dsh
 description: 淬炼装备 - 熔炉淬炼、星级与随机属性
 commands:
