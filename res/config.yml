@@ -1,0 +1,37 @@
+# 淬炼装备 - 主配置
+settings:
+  # 淬炼需要的时间（秒）
+  refine-seconds: 8
+  # 最高星数
+  max-stars: 30
+  # 淬炼失败掉几星
+  fail-star-loss: 1
+
+# 可淬炼的物品，支持 Material 名称（如 DIAMOND_SWORD）或数字 ID（如 276）
+refinable-items:
+  - WOOD_SWORD
+  - STONE_SWORD
+  - IRON_SWORD
+  - GOLD_SWORD
+  - DIAMOND_SWORD
+  - LEATHER_HELMET
+  - LEATHER_CHESTPLATE
+  - LEATHER_LEGGINGS
+  - LEATHER_BOOTS
+  - CHAINMAIL_HELMET
+  - CHAINMAIL_CHESTPLATE
+  - CHAINMAIL_LEGGINGS
+  - CHAINMAIL_BOOTS
+  - IRON_HELMET
+  - IRON_CHESTPLATE
+  - IRON_LEGGINGS
+  - IRON_BOOTS
+  - GOLD_HELMET
+  - GOLD_CHESTPLATE
+  - GOLD_LEGGINGS
+  - GOLD_BOOTS
+  - DIAMOND_HELMET
+  - DIAMOND_CHESTPLATE
+  - DIAMOND_LEGGINGS
+  - DIAMOND_BOOTS
+  - BOW

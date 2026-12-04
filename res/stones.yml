@@ -1,0 +1,76 @@
+# 淬炼石定义
+# material 支持名称或数字 ID；data 是附加值
+# success-rate 成功率（0~1）
+# gains 是每次成功时各属性随机增加的范围 [最小, 最大]
+stones:
+  normal:
+    material: COAL
+    data: 0
+    name: "&7普通淬炼石"
+    success-rate: 0.30
+    lore:
+      - "&8用法: 当作燃料放进熔炉"
+      - "&8作用: 淬炼装备"
+      - "&8说明:"
+      - "&7- 普通淬炼石,成功率很低"
+      - "&7- 淬炼成功,装备会升星"
+      - "&c- 淬炼失败随机掉落1星"
+      - "&7- 淬炼升星可提升护甲、武器的属性"
+      - "&7- 6/9/12/15/18星套均有特效和大幅属性加成"
+    gains:
+      attack-damage: [6, 16]
+      crit-chance: [1, 2]
+      crit-damage: [1, 3]
+      ice-chance: [1, 2]
+      armor: [1, 4]
+      defense: [1, 2]
+      max-health: [1, 3]
+      movement-speed: [1, 1]
+
+  medium:
+    material: COAL
+    data: 0
+    name: "&d中等淬炼石"
+    success-rate: 0.50
+    lore:
+      - "&8用法: 当作燃料放进熔炉"
+      - "&8作用: 淬炼装备"
+      - "&8说明:"
+      - "&7- 中等淬炼石,成功率较低"
+      - "&c- 淬炼成功,装备会升星"
+      - "&c- 淬炼失败随机掉落1星"
+      - "&7- 淬炼升星可提升护甲、武器的属性"
+      - "&7- 6/9/12/15/18/21/24/27/30星套均有特效和大幅属性加成"
+    gains:
+      attack-damage: [12, 32]
+      crit-chance: [2, 3]
+      crit-damage: [2, 5]
+      ice-chance: [1, 3]
+      armor: [3, 7]
+      defense: [2, 4]
+      max-health: [2, 5]
+      movement-speed: [1, 2]
+
+  high:
+    material: COAL
+    data: 0
+    name: "&b高等淬炼石"
+    success-rate: 0.70
+    lore:
+      - "&8用法: 当作燃料放进熔炉"
+      - "&8作用: 淬炼装备"
+      - "&8说明:"
+      - "&7- 高等淬炼石,成功率一般"
+      - "&c- 淬炼成功,装备会升星"
+      - "&c- 淬炼失败随机掉落1星"
+      - "&7- 淬炼升星可提升护甲、武器的属性"
+      - "&7- 6/9/12/15/18/21/24/27/30星套均有特效和大幅属性加成"
+    gains:
+      attack-damage: [20, 48]
+      crit-chance: [2, 4]
+      crit-damage: [3, 7]
+      ice-chance: [2, 4]
+      armor: [5, 10]
+      defense: [3, 6]
+      max-health: [3, 7]
+      movement-speed: [2, 3]

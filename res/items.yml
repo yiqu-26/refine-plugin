@@ -1,0 +1,36 @@
+# 淬炼属性定义
+# 英文 key 用于内部存储，name 是中文显示名，format 是 lore 显示格式（%s 会替换成数值）
+# percent: true 表示百分比属性（数值后面会带 %）
+attributes:
+  attack-damage:        # 攻击力
+    name: "攻击力"
+    percent: false
+    format: "&7攻击力: &c+%s"
+  crit-chance:          # 暴击几率
+    name: "暴击几率"
+    percent: true
+    format: "&7暴击几率: &c+%s%"
+  crit-damage:          # 暴击伤害
+    name: "暴击伤害"
+    percent: true
+    format: "&7暴击伤害: &c+%s%"
+  ice-chance:           # 冰伤几率（命中减速）
+    name: "冰伤几率"
+    percent: true
+    format: "&7冰伤几率: &c+%s%"
+  armor:                # 护甲值（每点减伤 4%）
+    name: "护甲值"
+    percent: false
+    format: "&7护甲值: &c+%s"
+  defense:              # 防御力（百分比减伤）
+    name: "防御力"
+    percent: true
+    format: "&7防御力: &c+%s%"
+  max-health:           # 生命上限（点）
+    name: "生命上限"
+    percent: false
+    format: "&7生命上限: &c+%s"
+  movement-speed:       # 移动速度（百分比）
+    name: "移动速度"
+    percent: true
+    format: "&7移动速度: &c+%s%"
