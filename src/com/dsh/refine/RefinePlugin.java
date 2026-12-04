@@ -317,6 +317,15 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
             }
             return true;
         }
+        if (sub.equals("info")) {
+            int recipes = Bukkit.getRecipesFor(new ItemStack(Material.DIAMOND_SWORD)).size();
+            sender.sendMessage(prefix() + ItemUtil.color("&e最高星数: &f" + starTable.maxStars
+                    + " &7| &e可淬炼物品: &f" + refinable.size()
+                    + " &7| &e钻石剑熔炉配方: &f" + recipes));
+            java.util.Map<String, Integer> demo = starTable.attrsFor(Material.DIAMOND_SWORD, 3);
+            sender.sendMessage(prefix() + ItemUtil.color("&73 星钻石剑属性: &f" + demo));
+            return true;
+        }
         if (sub.equals("reload")) {
             loadAll();
             sender.sendMessage(prefix() + getMsg("reloaded", "&a配置已重新加载"));
