@@ -51,6 +51,15 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
         equipmentListener = new EquipmentListener(this);
         getServer().getPluginManager().registerEvents(equipmentListener, this);
         getServer().getPluginManager().registerEvents(new FurnaceListener(this), this);
+        // 每秒刷新一次玩家的生命上限/移速（穿脱护甲、淬炼完成都能及时生效）
+        getServer().getScheduler().runTaskTimer(this, new Runnable() {
+            @Override
+            public void run() {
+                for (Player online : Bukkit.getOnlinePlayers()) {
+                    equipmentListener.applyStats(online);
+                }
+            }
+        }, 20L, 20L);
         registerRecipes();
         getCommand("cl").setExecutor(this);
         getLogger().info("Refine enabled: " + attrDefs.size() + " attributes, " + stones.size() + " stones");
@@ -324,6 +333,18 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
                     + " &7| &e钻石剑熔炉配方: &f" + recipes));
             java.util.Map<String, Integer> demo = starTable.attrsFor(Material.DIAMOND_SWORD, 3);
             sender.sendMessage(prefix() + ItemUtil.color("&73 星钻石剑属性: &f" + demo));
+            return true;
+        }
+        if (sub.equals("stats")) {
+            if (!(sender instanceof Player)) {
+                sender.sendMessage(prefix() + ItemUtil.color("&c该指令只能玩家使用"));
+                return true;
+            }
+            Player p = (Player) sender;
+            Map<String, Integer> totals = equipmentListener.totals(p);
+            sender.sendMessage(prefix() + ItemUtil.color("&e当前装备属性合计: &f" + totals));
+            sender.sendMessage(prefix() + ItemUtil.color("&e移速: &f" + String.format("%.3f", p.getWalkSpeed())
+                    + " &7(基础 0.200)  &e生命上限: &f" + p.getMaxHealth()));
             return true;
         }
         if (sub.equals("reload")) {

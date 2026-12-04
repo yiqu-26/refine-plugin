@@ -18,16 +18,23 @@ public class StarTable {
 
     public int maxStars = 18;
 
-    /** 取某个物品在指定星数下的属性（物品没配置则用默认表） */
+    /**
+     * 取某个物品在指定星数下的属性：先取默认表，再用物品覆盖表逐项覆盖
+     * （物品只写了自己关心的属性时，其余属性仍然走默认值）
+     */
     public Map<String, Integer> attrsFor(Material material, int star) {
+        Map<String, Integer> out = new LinkedHashMap<String, Integer>();
+        Map<String, Integer> base = defaults.get(star);
+        if (base != null) {
+            out.putAll(base);
+        }
         Map<Integer, Map<String, Integer>> table = items.get(material);
         if (table != null) {
             Map<String, Integer> v = table.get(star);
             if (v != null) {
-                return v;
+                out.putAll(v);
             }
         }
-        Map<String, Integer> d = defaults.get(star);
-        return d == null ? new LinkedHashMap<String, Integer>() : d;
+        return out;
     }
 }
