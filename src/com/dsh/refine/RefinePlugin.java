@@ -139,6 +139,15 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
                 StoneType st = new StoneType(id, mat, (short) s.getInt("data", 0),
                         s.getString("name", id), s.getStringList("lore"),
                         s.getDouble("success-rate", 0.3));
+                ConfigurationSection perStar = s.getConfigurationSection("success-per-star");
+                if (perStar != null) {
+                    for (String key : perStar.getKeys(false)) {
+                        try {
+                            st.successByStar.put(Integer.parseInt(key), perStar.getDouble(key));
+                        } catch (NumberFormatException ignored) {
+                        }
+                    }
+                }
                 ConfigurationSection gains = s.getConfigurationSection("gains");
                 if (gains != null) {
                     for (String key : gains.getKeys(false)) {
@@ -155,6 +164,8 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
         // 星数属性表
         starTable.defaults.clear();
         starTable.items.clear();
+        starTable.defaultLore.clear();
+        starTable.itemLore.clear();
         YamlConfiguration starCfg = loadYaml("stars.yml");
         starTable.maxStars = Math.max(1, starCfg.getInt("max-stars", 18));
         ConfigurationSection defs = starCfg.getConfigurationSection("default");
@@ -166,7 +177,12 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
                 } catch (NumberFormatException e) {
                     continue;
                 }
-                starTable.defaults.put(star, readAttrMap(defs.getConfigurationSection(key)));
+                ConfigurationSection defSec = defs.getConfigurationSection(key);
+                starTable.defaults.put(star, readAttrMap(defSec));
+                List<String> lore = defSec == null ? null : defSec.getStringList("lore");
+                if (lore != null && !lore.isEmpty()) {
+                    starTable.defaultLore.put(star, lore);
+                }
             }
         }
         ConfigurationSection itemsSec = starCfg.getConfigurationSection("items");
@@ -186,7 +202,17 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
                         } catch (NumberFormatException e) {
                             continue;
                         }
-                        levels.put(star, readAttrMap(lv.getConfigurationSection(key)));
+                        ConfigurationSection isec = lv.getConfigurationSection(key);
+                        levels.put(star, readAttrMap(isec));
+                        List<String> ilore = isec == null ? null : isec.getStringList("lore");
+                        if (ilore != null && !ilore.isEmpty()) {
+                            Map<Integer, List<String>> loreMap = starTable.itemLore.get(mat);
+                            if (loreMap == null) {
+                                loreMap = new LinkedHashMap<Integer, List<String>>();
+                                starTable.itemLore.put(mat, loreMap);
+                            }
+                            loreMap.put(star, ilore);
+                        }
                     }
                 }
                 starTable.items.put(mat, levels);
@@ -258,6 +284,9 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
             return map;
         }
         for (String key : sec.getKeys(false)) {
+            if (key.equalsIgnoreCase("lore")) {
+                continue;
+            }
             map.put(key, sec.getInt(key));
         }
         return map;

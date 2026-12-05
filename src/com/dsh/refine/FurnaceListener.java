@@ -75,7 +75,7 @@ public class FurnaceListener implements Listener {
             stoneId = ItemUtil.getStoneId(furnace.getInventory().getFuel(), plugin.getStones());
         }
         StoneType stone = stoneId == null ? null : plugin.getStones().get(stoneId);
-        double successRate = stone == null ? 0 : stone.successRate;
+        double successRate = stone == null ? 0 : stone.rateFor(stars);
         boolean success = Math.random() < successRate;
 
         int newStars = success ? stars + 1 : Math.max(0, stars - 1);

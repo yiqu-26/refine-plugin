@@ -48,6 +48,39 @@ items:
 
 没写到的星数会自动回落到 `default` 里同星数的数值。
 
+### 每一星的 Lore 也能自己写
+
+在任意星数下加 `lore:` 列表即可，一旦写了 `lore`，就**完全按你写的显示**（不再自动拼属性行），
+可以用 `%属性key%` 占位，例如 `%attack-damage%` 会被替换成数值：
+
+```yaml
+default:
+  3:
+    attack-damage: 45
+    crit-chance: 3
+    lore:
+      - "&6[淬炼属性]"
+      - "&7攻击力: &c+%attack-damage%"
+      - "&7暴击几率: &c+%crit-chance%%"
+      - "&d★ 3 星 · 淬炼成功"
+```
+
+### 淬炼石成功率
+
+`stones.yml` 里每颗石头：
+
+- `success-rate`: 基础成功率（0~1）
+- `success-per-star`: 可选，按当前星数单独覆盖，例如
+
+```yaml
+normal:
+  success-rate: 0.30
+  success-per-star:
+    1: 0.6
+    5: 0.4
+    10: 0.25
+```
+
 ## 实现原理
 
 给所有可淬炼物品注册一条「自己烧自己」的原版熔炉配方，这样熔炉会像烧矿石一样：

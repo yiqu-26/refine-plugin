@@ -3,10 +3,12 @@ package com.dsh.refine;
 import org.bukkit.Material;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
  * 星数属性表：每个物品每一星固定一组属性值（来自 stars.yml）
+ * 同时支持每一星自定义 Lore 文本（lore 列表，可用 %属性key% 占位）
  */
 public class StarTable {
 
@@ -16,12 +18,15 @@ public class StarTable {
     public final Map<Material, Map<Integer, Map<String, Integer>>> items =
             new LinkedHashMap<Material, Map<Integer, Map<String, Integer>>>();
 
+    /** 默认每星自定义 Lore */
+    public final Map<Integer, List<String>> defaultLore = new LinkedHashMap<Integer, List<String>>();
+    /** 物品每星自定义 Lore */
+    public final Map<Material, Map<Integer, List<String>>> itemLore =
+            new LinkedHashMap<Material, Map<Integer, List<String>>>();
+
     public int maxStars = 18;
 
-    /**
-     * 取某个物品在指定星数下的属性：先取默认表，再用物品覆盖表逐项覆盖
-     * （物品只写了自己关心的属性时，其余属性仍然走默认值）
-     */
+    /** 取某个物品在指定星数下的属性：默认表打底，物品覆盖逐项覆盖 */
     public Map<String, Integer> attrsFor(Material material, int star) {
         Map<String, Integer> out = new LinkedHashMap<String, Integer>();
         Map<String, Integer> base = defaults.get(star);
@@ -36,5 +41,14 @@ public class StarTable {
             }
         }
         return out;
+    }
+
+    /** 取自定义 Lore：物品单独配置优先，其次默认；null 表示用属性自动生成 */
+    public List<String> loreFor(Material material, int star) {
+        Map<Integer, List<String>> table = itemLore.get(material);
+        if (table != null && table.containsKey(star)) {
+            return table.get(star);
+        }
+        return defaultLore.get(star);
     }
 }

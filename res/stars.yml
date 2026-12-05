@@ -1,6 +1,18 @@
 # ============ 星数属性表 ============
 # 每一星的属性都是固定值，不再随机；物品名字/ID 不会改变，只在 Lore 里显示。
 # max-stars：最高星数，到顶后无法继续淬炼
+#
+# 【自定义每星 Lore】在任意星数下加 lore: 列表即可，写了 lore 就不再自动拼属性行，
+# 完全按你写的显示；可以用 %属性key% 占位，例如 %attack-damage% 会替换成数值。
+#   default:
+#     3:
+#       attack-damage: 45
+#       lore:
+#         - "&6[淬炼属性]"
+#         - "&7攻击力: &c+%attack-damage%"
+#         - "&7暴击几率: &c+%crit-chance%%"
+#         - "&d★ 3 星 · 淬炼成功"
+#
 max-stars: 18
 
 # 默认表：所有没单独配置的物品种类都按这里的数值
@@ -31,7 +43,16 @@ items:
   DIAMOND_SWORD:
     1:  {attack-damage: 20, crit-chance: 1, crit-damage: 6}
     2:  {attack-damage: 40, crit-chance: 2, crit-damage: 12}
-    3:  {attack-damage: 60, crit-chance: 3, crit-damage: 18}
+    3:
+      attack-damage: 60
+      crit-chance: 3
+      crit-damage: 18
+      lore:
+        - "&6[淬炼属性]"
+        - "&7攻击力: &c+%attack-damage%"
+        - "&7暴击几率: &c+%crit-chance%%"
+        - "&7暴击伤害: &c+%crit-damage%%"
+        - "&d★ 3 星淬炼 &7(自定义文本示例)"
   DIAMOND_CHESTPLATE:
     1:  {armor: 6,  defense: 3, max-health: 4}
     2:  {armor: 12, defense: 6, max-health: 8}

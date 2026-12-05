@@ -95,10 +95,21 @@ public final class ItemUtil {
         List<String> lore = new ArrayList<String>();
         lore.add(color(plugin.getMsg("lore-header", "&6[淬炼属性]")));
         lore.add(color(plugin.getMsg("lore-star-line", "&d★ %s 星淬炼")).replace("%s", String.valueOf(stars)));
-        for (AttrDef def : plugin.getAttrDefs().values()) {
-            Integer v = attrs.get(def.key);
-            if (v != null && v != 0) {
-                lore.add(color(def.render(v)));
+        List<String> custom = plugin.getStarTable().loreFor(item.getType(), stars);
+        if (custom != null) {
+            for (String raw : custom) {
+                String line = raw;
+                for (Map.Entry<String, Integer> e : attrs.entrySet()) {
+                    line = line.replace("%" + e.getKey() + "%", String.valueOf(e.getValue()));
+                }
+                lore.add(color(line));
+            }
+        } else {
+            for (AttrDef def : plugin.getAttrDefs().values()) {
+                Integer v = attrs.get(def.key);
+                if (v != null && v != 0) {
+                    lore.add(color(def.render(v)));
+                }
             }
         }
         lore.add(TAG_PREFIX + stars);
