@@ -175,8 +175,8 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
         // 星数属性表
         starTable.defaults.clear();
         starTable.items.clear();
-        starTable.defaultLore.clear();
-        starTable.itemLore.clear();
+        starTable.weaponLore.clear();
+        starTable.armorLore.clear();
         YamlConfiguration starCfg = loadYaml("stars.yml");
         starTable.maxStars = Math.max(1, starCfg.getInt("max-stars", 18));
         ConfigurationSection defs = starCfg.getConfigurationSection("default");
@@ -190,10 +190,6 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
                 }
                 ConfigurationSection defSec = defs.getConfigurationSection(key);
                 starTable.defaults.put(star, readAttrMap(defSec));
-                List<String> lore = defSec == null ? null : defSec.getStringList("lore");
-                if (lore != null && !lore.isEmpty()) {
-                    starTable.defaultLore.put(star, lore);
-                }
             }
         }
         ConfigurationSection itemsSec = starCfg.getConfigurationSection("items");
@@ -213,27 +209,40 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
                         } catch (NumberFormatException e) {
                             continue;
                         }
-                        ConfigurationSection isec = lv.getConfigurationSection(key);
-                        levels.put(star, readAttrMap(isec));
-                        List<String> ilore = isec == null ? null : isec.getStringList("lore");
-                        if (ilore != null && !ilore.isEmpty()) {
-                            Map<Integer, List<String>> loreMap = starTable.itemLore.get(mat);
-                            if (loreMap == null) {
-                                loreMap = new LinkedHashMap<Integer, List<String>>();
-                                starTable.itemLore.put(mat, loreMap);
-                            }
-                            loreMap.put(star, ilore);
-                        }
+                        levels.put(star, readAttrMap(lv.getConfigurationSection(key)));
                     }
                 }
                 starTable.items.put(mat, levels);
             }
         }
 
+        // 按类别自定义 Lore：lore.weapon / lore.armor
+        ConfigurationSection loreSec = starCfg.getConfigurationSection("lore");
+        if (loreSec != null) {
+            readCategoryLore(loreSec.getConfigurationSection("weapon"), starTable.weaponLore);
+            readCategoryLore(loreSec.getConfigurationSection("armor"), starTable.armorLore);
+        }
+
         messages = loadYaml("messages.yml");
         getLogger().info("星数表: 最高 " + starTable.maxStars + " 星, 默认 "
                 + starTable.defaults.size() + " 级, 物品覆盖 " + starTable.items.size() + " 种");
         getLogger().info("配置已加载");
+    }
+
+    private void readCategoryLore(ConfigurationSection sec, Map<Integer, List<String>> target) {
+        if (sec == null) {
+            return;
+        }
+        for (String key : sec.getKeys(false)) {
+            try {
+                int star = Integer.parseInt(key);
+                List<String> lines = sec.getStringList(key);
+                if (!lines.isEmpty()) {
+                    target.put(star, lines);
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
     }
 
     private YamlConfiguration loadYaml(String name) {
@@ -375,6 +384,10 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
             sender.sendMessage(prefix() + ItemUtil.color("&73 星钻石剑属性: &f" + demo));
             java.util.Map<String, Integer> demo2 = starTable.attrsFor(Material.DIAMOND_CHESTPLATE, 3);
             sender.sendMessage(prefix() + ItemUtil.color("&73 星钻石甲属性: &f" + demo2));
+            List<String> wl = starTable.loreFor(Material.DIAMOND_SWORD, 3);
+            List<String> al = starTable.loreFor(Material.DIAMOND_CHESTPLATE, 3);
+            sender.sendMessage(prefix() + ItemUtil.color("&7武器 3 星 Lore 行数: &f" + (wl == null ? 0 : wl.size())
+                    + " &7护甲 3 星 Lore 行数: &f" + (al == null ? 0 : al.size())));
             return true;
         }
         if (sub.equals("stats")) {

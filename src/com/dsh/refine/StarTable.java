@@ -11,11 +11,9 @@ import java.util.Set;
 
 /**
  * 星数属性表：每个物品每一星固定一组属性值（来自 stars.yml）
- * 同时支持每一星自定义 Lore 文本（lore 列表，可用 %属性key% 占位）
  *
- * 另外按物品类别过滤属性：
- *   武器 -> 只有攻击力/暴击几率/暴击伤害
- *   护甲 -> 只有生命上限/护甲值/防御力
+ * 属性按类别过滤：武器只有攻击/暴击，护甲只有生命/护甲/防御。
+ * Lore 也按类别自定义：stars.yml 的 lore.weapon / lore.armor 下按星数写列表。
  */
 public class StarTable {
 
@@ -25,11 +23,10 @@ public class StarTable {
     public final Map<Material, Map<Integer, Map<String, Integer>>> items =
             new LinkedHashMap<Material, Map<Integer, Map<String, Integer>>>();
 
-    /** 默认每星自定义 Lore */
-    public final Map<Integer, List<String>> defaultLore = new LinkedHashMap<Integer, List<String>>();
-    /** 物品每星自定义 Lore */
-    public final Map<Material, Map<Integer, List<String>>> itemLore =
-            new LinkedHashMap<Material, Map<Integer, List<String>>>();
+    /** 武器每星 Lore（1~18） */
+    public final Map<Integer, List<String>> weaponLore = new LinkedHashMap<Integer, List<String>>();
+    /** 护甲每星 Lore（1~18） */
+    public final Map<Integer, List<String>> armorLore = new LinkedHashMap<Integer, List<String>>();
 
     public int maxStars = 18;
 
@@ -47,10 +44,7 @@ public class StarTable {
         }
         String name = material.name();
         return name.endsWith("_HELMET") || name.endsWith("_CHESTPLATE")
-                || name.endsWith("_LEGGINGS") || name.endsWith("_BOOTS")
-                || name.equals("LEATHER_HELMET") || name.equals("CHAINMAIL_HELMET")
-                || name.equals("IRON_HELMET") || name.equals("GOLD_HELMET")
-                || name.equals("DIAMOND_HELMET");
+                || name.endsWith("_LEGGINGS") || name.endsWith("_BOOTS");
     }
 
     /** 取某个物品在指定星数下的属性（默认表打底，物品覆盖逐项覆盖，再按类别过滤） */
@@ -72,12 +66,9 @@ public class StarTable {
         return out;
     }
 
-    /** 取自定义 Lore：物品单独配置优先，其次默认；null 表示用属性自动生成 */
+    /** 取该类别的自定义 Lore；没有配置返回 null（回落到自动生成） */
     public List<String> loreFor(Material material, int star) {
-        Map<Integer, List<String>> table = itemLore.get(material);
-        if (table != null && table.containsKey(star)) {
-            return table.get(star);
-        }
-        return defaultLore.get(star);
+        Map<Integer, List<String>> map = isArmor(material) ? armorLore : weaponLore;
+        return map.get(star);
     }
 }

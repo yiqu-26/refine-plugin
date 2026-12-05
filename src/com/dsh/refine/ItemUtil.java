@@ -102,6 +102,7 @@ public final class ItemUtil {
                 for (Map.Entry<String, Integer> e : attrs.entrySet()) {
                     line = line.replace("%" + e.getKey() + "%", String.valueOf(e.getValue()));
                 }
+                line = line.replace("%star%", String.valueOf(stars));
                 lore.add(color(line));
             }
         } else {

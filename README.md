@@ -63,22 +63,32 @@ attribute-limits:
 - 护甲只会显示/生效生命上限、护甲值、防御力
 - 冰伤几率已移除；移动速度不在任何一类里，也不会再出现
 
-### 每一星的 Lore 也能自己写
+### 1~18 星 Lore（按武器 / 护甲分类）
 
-在任意星数下加 `lore:` 列表即可，一旦写了 `lore`，就**完全按你写的显示**（不再自动拼属性行），
-可以用 `%属性key%` 占位，例如 `%attack-damage%` 会被替换成数值：
+Lore 不再按物品写，而是**按类别**写，1~18 星每星一套：
 
 ```yaml
-default:
-  3:
-    attack-damage: 45
-    crit-chance: 3
-    lore:
+lore:
+  weapon:
+    1:
       - "&6[淬炼属性]"
       - "&7攻击力: &c+%attack-damage%"
       - "&7暴击几率: &c+%crit-chance%%"
-      - "&d★ 3 星 · 淬炼成功"
+      - "&7暴击伤害: &c+%crit-damage%%"
+      - "&8淬炼等级: &7%star%/18"
+      - "&d★ %star% 星淬炼"
+  armor:
+    1:
+      - "&6[淬炼属性]"
+      - "&7生命上限: &c+%max-health%"
+      - "&7护甲值: &c+%armor%"
+      - "&7防御力: &c+%defense%%"
+      - "&8淬炼等级: &7%star%/18"
+      - "&d★ %star% 星淬炼"
 ```
+
+可用占位符：`%attack-damage%`、`%crit-chance%`、`%crit-damage%`、`%max-health%`、`%armor%`、`%defense%`、`%star%`。
+写了哪个星就用哪套文本，完全按你写的显示；没写的星会回落到自动生成。
 
 ### 淬炼石成功率
 
