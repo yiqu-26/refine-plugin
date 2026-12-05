@@ -14,10 +14,6 @@ attributes:
     name: "暴击伤害"
     percent: true
     format: "&7暴击伤害: &c+%s%"
-  ice-chance:           # 冰伤几率（命中减速）
-    name: "冰伤几率"
-    percent: true
-    format: "&7冰伤几率: &c+%s%"
   armor:                # 护甲值（每点减伤 4%）
     name: "护甲值"
     percent: false

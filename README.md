@@ -48,6 +48,21 @@ items:
 
 没写到的星数会自动回落到 `default` 里同星数的数值。
 
+### 属性限制（武器 / 护甲）
+
+`config.yml`：
+
+```yaml
+attribute-limits:
+  weapon: [attack-damage, crit-chance, crit-damage]
+  armor:  [max-health, armor, defense]
+```
+
+- 物品名以 `_HELMET / _CHESTPLATE / _LEGGINGS / _BOOTS` 结尾的算护甲，其余（剑、弓、斧等）算武器
+- 武器只会显示/生效攻击力、暴击几率、暴击伤害
+- 护甲只会显示/生效生命上限、护甲值、防御力
+- 冰伤几率已移除；移动速度不在任何一类里，也不会再出现
+
 ### 每一星的 Lore 也能自己写
 
 在任意星数下加 `lore:` 列表即可，一旦写了 `lore`，就**完全按你写的显示**（不再自动拼属性行），

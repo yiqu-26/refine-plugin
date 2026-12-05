@@ -95,6 +95,17 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
         starTable.maxStars = Math.max(1, cfg.getInt("settings.max-stars", 18));
         failLoss = Math.max(0, cfg.getInt("settings.fail-star-loss", 1));
 
+        List<String> weaponAttrs = cfg.getStringList("attribute-limits.weapon");
+        if (!weaponAttrs.isEmpty()) {
+            starTable.weaponAttrs.clear();
+            starTable.weaponAttrs.addAll(weaponAttrs);
+        }
+        List<String> armorAttrs = cfg.getStringList("attribute-limits.armor");
+        if (!armorAttrs.isEmpty()) {
+            starTable.armorAttrs.clear();
+            starTable.armorAttrs.addAll(armorAttrs);
+        }
+
         refinable.clear();
         for (String raw : cfg.getStringList("refinable-items")) {
             Material m = parseMaterial(raw);
@@ -362,6 +373,8 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
                     + " &7| &e钻石剑熔炉配方: &f" + recipes));
             java.util.Map<String, Integer> demo = starTable.attrsFor(Material.DIAMOND_SWORD, 3);
             sender.sendMessage(prefix() + ItemUtil.color("&73 星钻石剑属性: &f" + demo));
+            java.util.Map<String, Integer> demo2 = starTable.attrsFor(Material.DIAMOND_CHESTPLATE, 3);
+            sender.sendMessage(prefix() + ItemUtil.color("&73 星钻石甲属性: &f" + demo2));
             return true;
         }
         if (sub.equals("stats")) {

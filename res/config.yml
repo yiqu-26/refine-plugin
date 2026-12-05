@@ -35,3 +35,15 @@ refinable-items:
   - DIAMOND_LEGGINGS
   - DIAMOND_BOOTS
   - BOW
+
+
+# 属性限制：武器只会出攻击/暴击类，护甲只会出防御类
+attribute-limits:
+  weapon:
+    - attack-damage
+    - crit-chance
+    - crit-damage
+  armor:
+    - max-health
+    - armor
+    - defense

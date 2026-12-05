@@ -14,8 +14,6 @@ import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -139,12 +137,6 @@ public class EquipmentListener implements Listener {
             damage *= 1.0 + get(t, "crit-damage") / 100.0;
             Location loc = event.getEntity().getLocation().add(0, 1, 0);
             loc.getWorld().playEffect(loc, Effect.CRIT, 0);
-        }
-
-        int iceChance = get(t, "ice-chance");
-        if (iceChance > 0 && random.nextInt(100) < iceChance && event.getEntity() instanceof LivingEntity) {
-            ((LivingEntity) event.getEntity()).addPotionEffect(new PotionEffect(PotionEffectType.SLOW, 60, 1));
-            event.getEntity().getWorld().playEffect(event.getEntity().getLocation(), Effect.SNOWBALL_BREAK, 0);
         }
 
         event.setDamage(damage);
