@@ -374,17 +374,32 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
 
     // ---------------- 指令 ----------------
 
+    private void sendHelp(CommandSender sender) {
+        sender.sendMessage(ItemUtil.color("&8&m--------------------------------"));
+        sender.sendMessage(ItemUtil.color("&6&l淬炼装备 &7指令列表"));
+        sender.sendMessage(ItemUtil.color("&e/cl help &7- 显示这个帮助"));
+        sender.sendMessage(ItemUtil.color("&e/cl give <玩家> <淬炼石> [数量] &7- 给予淬炼石"));
+        sender.sendMessage(ItemUtil.color("&e/cl setstar [玩家] <星数> &7- 设置手持物品星数（0=还原）"));
+        sender.sendMessage(ItemUtil.color("&e/cl stats &7- 查看自己当前装备属性"));
+        sender.sendMessage(ItemUtil.color("&e/cl info &7- 查看星数表/配方诊断"));
+        sender.sendMessage(ItemUtil.color("&e/cl list &7- 列出所有淬炼石"));
+        sender.sendMessage(ItemUtil.color("&e/cl reload &7- 重载配置"));
+        sender.sendMessage(ItemUtil.color("&7除 &f/cl help &7外，其余指令都需要 &cOP &7权限"));
+        sender.sendMessage(ItemUtil.color("&8&m--------------------------------"));
+    }
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!command.getName().equalsIgnoreCase("cl")) {
             return false;
         }
-        if (!sender.hasPermission("refine.admin") && !sender.isOp()) {
-            sender.sendMessage(prefix() + getMsg("no-permission", "&c你没有权限"));
+        // /cl 和 /cl help 所有人都能看；其余子命令只有 OP 可用
+        if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
+            sendHelp(sender);
             return true;
         }
-        if (args.length == 0) {
-            sender.sendMessage(prefix() + getMsg("help", "&e/cl give <玩家> <淬炼石> [数量]  &7|  &e/cl setstar [玩家] <星数>  &7|  &e/cl list  &7|  &e/cl reload"));
+        if (!sender.hasPermission("refine.admin") && !sender.isOp()) {
+            sender.sendMessage(prefix() + getMsg("no-permission", "&c你没有权限，只有 /cl help 可以查看"));
             return true;
         }
         String sub = args[0].toLowerCase();
