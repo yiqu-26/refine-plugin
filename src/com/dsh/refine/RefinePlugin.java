@@ -102,6 +102,13 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
             starTable.weaponAttrs.clear();
             starTable.weaponAttrs.addAll(weaponAttrs);
         }
+        List<String> armorTiers = cfg.getStringList("armor-tiers");
+        if (!armorTiers.isEmpty()) {
+            starTable.armorTiers.clear();
+            for (String t : armorTiers) {
+                starTable.armorTiers.add(t.toUpperCase());
+            }
+        }
         List<String> armorAttrs = cfg.getStringList("attribute-limits.armor");
         if (!armorAttrs.isEmpty()) {
             starTable.armorAttrs.clear();
@@ -428,6 +435,8 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
             sender.sendMessage(prefix() + ItemUtil.color("&73 星头盔属性: &f"
                     + starTable.attrsFor(Material.DIAMOND_HELMET, 3)
                     + " &7| &73 星靴子属性: &f" + starTable.attrsFor(Material.DIAMOND_BOOTS, 3)));
+            sender.sendMessage(prefix() + ItemUtil.color("&73 星皮革胸甲属性(应为空): &f"
+                    + starTable.attrsFor(Material.LEATHER_CHESTPLATE, 3)));
             List<String> wl = starTable.loreFor(Material.DIAMOND_SWORD, 3);
             List<String> al = starTable.loreFor(Material.DIAMOND_CHESTPLATE, 3);
             sender.sendMessage(prefix() + ItemUtil.color("&7武器 3 星 Lore 行数: &f" + (wl == null ? 0 : wl.size())

@@ -39,6 +39,23 @@ public class StarTable {
     public final Set<String> armorAttrs = new HashSet<String>(Arrays.asList(
             "max-health", "armor", "defense"));
 
+    /** 允许生成属性的护甲材质前缀：钻石 / 铁 / 金，其他护甲（皮革、锁链等）一律不给属性 */
+    public final Set<String> armorTiers = new HashSet<String>(Arrays.asList("DIAMOND", "IRON", "GOLD"));
+
+    /** 这个护甲材质是否在允许列表里 */
+    public boolean isAllowedArmor(Material material) {
+        if (armorSlot(material) == null) {
+            return false;
+        }
+        String name = material.name();
+        for (String tier : armorTiers) {
+            if (name.startsWith(tier + "_")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** 物品是不是护甲 */
     public static boolean isArmor(Material material) {
         return armorSlot(material) != null;
@@ -70,6 +87,10 @@ public class StarTable {
         Map<String, Integer> out = new LinkedHashMap<String, Integer>();
         String slot = armorSlot(material);
         if (slot != null) {
+            // 护甲：只有钻石/铁/金防具才生成属性；其他材质直接返回空
+            if (!isAllowedArmor(material)) {
+                return out;
+            }
             // 护甲：完全由 armor-stars 里对应部位的表决定，不混入武器 default
             Map<Integer, Map<String, Integer>> table = armorSlots.get(slot);
             if (table != null && table.containsKey(star)) {

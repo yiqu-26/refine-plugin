@@ -47,3 +47,10 @@ attribute-limits:
     - max-health
     - armor
     - defense
+
+
+# 允许生成属性的护甲材质前缀（钻石/铁/金），其他护甲不生成属性
+armor-tiers:
+  - DIAMOND
+  - IRON
+  - GOLD
