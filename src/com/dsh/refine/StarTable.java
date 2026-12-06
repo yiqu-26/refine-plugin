@@ -68,29 +68,28 @@ public class StarTable {
     /** 取某个物品在指定星数下的属性（按类别与部位过滤） */
     public Map<String, Integer> attrsFor(Material material, int star) {
         Map<String, Integer> out = new LinkedHashMap<String, Integer>();
-        Map<String, Integer> base = defaults.get(star);
-        if (base != null) {
-            out.putAll(base);
-        }
-
         String slot = armorSlot(material);
         if (slot != null) {
+            // 护甲：完全由 armor-stars 里对应部位的表决定，不混入武器 default
             Map<Integer, Map<String, Integer>> table = armorSlots.get(slot);
             if (table != null && table.containsKey(star)) {
                 out.putAll(table.get(star));
             }
-        } else {
-            Map<Integer, Map<String, Integer>> table = items.get(material);
-            if (table != null) {
-                Map<String, Integer> v = table.get(star);
-                if (v != null) {
-                    out.putAll(v);
-                }
+            return out;
+        }
+        // 武器：default 打底，物品覆盖逐项覆盖，只保留攻击/暴击类
+        Map<String, Integer> base = defaults.get(star);
+        if (base != null) {
+            out.putAll(base);
+        }
+        Map<Integer, Map<String, Integer>> table = items.get(material);
+        if (table != null) {
+            Map<String, Integer> v = table.get(star);
+            if (v != null) {
+                out.putAll(v);
             }
         }
-
-        Set<String> allowed = slot != null ? armorAttrs : weaponAttrs;
-        out.keySet().retainAll(allowed);
+        out.keySet().retainAll(weaponAttrs);
         return out;
     }
 

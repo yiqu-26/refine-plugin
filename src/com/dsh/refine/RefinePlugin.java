@@ -4,6 +4,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.TabCompleter;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -28,7 +29,7 @@ import java.util.Set;
  * 淬炼装备插件（Minecraft 1.8.9 / PaperSpigot 1.8.8）
  * 主指令 /cl
  */
-public class RefinePlugin extends JavaPlugin implements CommandExecutor {
+public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabCompleter {
 
     private final Map<String, AttrDef> attrDefs = new LinkedHashMap<String, AttrDef>();
     private final Map<String, StoneType> stones = new LinkedHashMap<String, StoneType>();
@@ -62,6 +63,7 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
         }, 20L, 20L);
         registerRecipes();
         getCommand("cl").setExecutor(this);
+        getCommand("cl").setTabCompleter(this);
         getLogger().info("Refine enabled: " + attrDefs.size() + " attributes, " + stones.size() + " stones");
     }
 
@@ -442,9 +444,28 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
             }
             Player p = (Player) sender;
             Map<String, Integer> totals = equipmentListener.totals(p);
-            sender.sendMessage(prefix() + ItemUtil.color("&e当前装备属性合计: &f" + totals));
-            sender.sendMessage(prefix() + ItemUtil.color("&e移速: &f" + String.format("%.3f", p.getWalkSpeed())
-                    + " &7(基础 0.200)  &e生命上限: &f" + p.getMaxHealth()));
+            sender.sendMessage(ItemUtil.color("&8&m----------------------------"));
+            sender.sendMessage(ItemUtil.color("&6&l当前装备淬炼属性"));
+            boolean any = false;
+            for (AttrDef def : attrDefs.values()) {
+                Integer v = totals.get(def.key);
+                if (v != null && v != 0) {
+                    sender.sendMessage(ItemUtil.color("&e" + def.name + ": &f+" + v + (def.percent ? "%" : "")));
+                    any = true;
+                }
+            }
+            if (!any) {
+                sender.sendMessage(ItemUtil.color("&7(没有任何淬炼属性，先穿/拿带星的装备)"));
+            }
+            int armor = totals.containsKey("armor") ? totals.get("armor") : 0;
+            int defense = totals.containsKey("defense") ? totals.get("defense") : 0;
+            double reduction = Math.min(80.0, armor * 4.0 + defense);
+            sender.sendMessage(ItemUtil.color("&8&m----------------------------"));
+            sender.sendMessage(ItemUtil.color("&6&l实际效果"));
+            sender.sendMessage(ItemUtil.color("&7总减伤: &f" + String.format("%.1f", reduction) + "% &8(护甲 " + armor + " 点 ×4% + 防御 " + defense + "%)"));
+            sender.sendMessage(ItemUtil.color("&7移动速度: &f" + String.format("%.3f", p.getWalkSpeed()) + " &8(基础 0.200)"));
+            sender.sendMessage(ItemUtil.color("&7生命上限: &f" + String.format("%.1f", p.getMaxHealth())));
+            sender.sendMessage(ItemUtil.color("&8&m----------------------------"));
             return true;
         }
         if (sub.equals("reload")) {
@@ -454,6 +475,60 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
         }
         sender.sendMessage(prefix() + getMsg("unknown-sub", "&c未知子命令"));
         return true;
+    }
+
+
+    @Override
+    public java.util.List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        java.util.List<String> out = new ArrayList<String>();
+        boolean op = sender.hasPermission("refine.admin") || sender.isOp();
+        if (args.length == 1) {
+            out.add("help");
+            if (op) {
+                out.addAll(java.util.Arrays.asList("give", "setstar", "stats", "info", "list", "reload"));
+            }
+            return filter(out, args[0]);
+        }
+        String sub = args[0].toLowerCase();
+        if (!op) {
+            return out;
+        }
+        if (args.length == 2) {
+            if (sub.equals("give") || sub.equals("setstar")) {
+                for (Player p : Bukkit.getOnlinePlayers()) {
+                    out.add(p.getName());
+                }
+                return filter(out, args[1]);
+            }
+        }
+        if (args.length == 3) {
+            if (sub.equals("give")) {
+                out.addAll(stones.keySet());
+                return filter(out, args[2]);
+            }
+            if (sub.equals("setstar")) {
+                for (int i = 0; i <= starTable.maxStars; i++) {
+                    out.add(String.valueOf(i));
+                }
+                return filter(out, args[2]);
+            }
+        }
+        if (args.length == 4 && sub.equals("give")) {
+            out.addAll(java.util.Arrays.asList("1", "5", "10", "32", "64"));
+            return filter(out, args[3]);
+        }
+        return out;
+    }
+
+    private java.util.List<String> filter(java.util.List<String> list, String prefix) {
+        java.util.List<String> out = new ArrayList<String>();
+        String p = prefix == null ? "" : prefix.toLowerCase();
+        for (String s : list) {
+            if (s.toLowerCase().startsWith(p)) {
+                out.add(s);
+            }
+        }
+        return out;
     }
 
     /** /cl setstar <星数>  或  /cl setstar <玩家> <星数>：把手持物品设成指定星数并按物品类型套用属性表 */

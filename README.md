@@ -69,8 +69,8 @@ armor-stars:
     1: {max-health: 2, armor: 2, defense: 1}
 ```
 
-护甲的 Lore 默认共用 `lore.armor`，数值占位符会自动按部位取值；
-想给某个部位单独写显示，可以再加 `lore.helmet` / `lore.chestplate` / `lore.leggings` / `lore.boots`。
+护甲 Lore 已按部位写好：`lore.helmet` / `lore.chestplate` / `lore.leggings` / `lore.boots` 各 1~18 星，
+没写某个部位的星会回落到 `lore.armor`。数值占位符（`%max-health%`、`%armor%`、`%defense%` 等）自动按该部位取值。
 
 ### 属性限制（武器 / 护甲）
 
@@ -83,9 +83,9 @@ attribute-limits:
 ```
 
 - 物品名以 `_HELMET / _CHESTPLATE / _LEGGINGS / _BOOTS` 结尾的算护甲，其余（剑、弓、斧等）算武器
-- 武器只会显示/生效攻击力、暴击几率、暴击伤害
-- 护甲只会显示/生效生命上限、护甲值、防御力
-- 冰伤几率已移除；移动速度不在任何一类里，也不会再出现
+- 武器仍然只保留攻击力、暴击几率、暴击伤害
+- **护甲已取消属性限制**：`armor-stars` 里写什么 key 就生效什么（生命/护甲/防御/移速/攻击都可以自己加）
+- 护甲属性只取自己部位的表，不会混入武器 default 表
 
 ### 1~18 星 Lore（按武器 / 护甲分类）
 

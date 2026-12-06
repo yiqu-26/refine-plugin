@@ -1,0 +1,140 @@
+# ==================== 星数属性表 ====================
+# max-stars：最高星数，到顶后无法继续淬炼
+max-stars: 18
+
+# ==================== 属性 Key 说明（写配置时用这些英文 key） ====================
+#   attack-damage   攻击力        +N 点伤害（武器）
+#   crit-chance     暴击几率      +N% 概率造成暴击（武器）
+#   crit-damage     暴击伤害      +N% 暴击时额外伤害（武器）
+#   max-health      生命上限      +N 点最大生命（护甲）
+#   armor           护甲值        +N 点，每点减伤 4%（护甲）
+#   defense         防御力        +N% 减伤（护甲）
+#   movement-speed  移动速度      +N% 行走速度
+#
+# 武器仍然只允许 attack-damage / crit-chance / crit-damage；
+# 护甲不再限制属性，下面 armor-stars 里写什么 key 就生效什么，可自行增删。
+# ==================== 武器默认属性（default / items） ====================
+default:
+  1:  {attack-damage: 15,  crit-chance: 1,  crit-damage: 5,   armor: 4,  defense: 2,  max-health: 3,  movement-speed: 0}
+  2:  {attack-damage: 30,  crit-chance: 2,  crit-damage: 10,  armor: 8,  defense: 4,  max-health: 6,  movement-speed: 1}
+  3:  {attack-damage: 45,  crit-chance: 3,  crit-damage: 15,  armor: 12, defense: 6,  max-health: 9,  movement-speed: 1}
+  4:  {attack-damage: 60,  crit-chance: 4,  crit-damage: 20,  armor: 16, defense: 8,  max-health: 12, movement-speed: 2}
+  5:  {attack-damage: 75,  crit-chance: 5,  crit-damage: 25,  armor: 20, defense: 10, max-health: 15, movement-speed: 2}
+  6:  {attack-damage: 90,  crit-chance: 6,  crit-damage: 30,  armor: 24, defense: 12, max-health: 18, movement-speed: 3}
+  7:  {attack-damage: 105, crit-chance: 7,  crit-damage: 35,  armor: 28, defense: 14, max-health: 21, movement-speed: 3}
+  8:  {attack-damage: 120, crit-chance: 8,  crit-damage: 40,  armor: 32, defense: 16, max-health: 24, movement-speed: 4}
+  9:  {attack-damage: 135, crit-chance: 9,  crit-damage: 45,  armor: 36, defense: 18, max-health: 27, movement-speed: 4}
+  10: {attack-damage: 150, crit-chance: 10, crit-damage: 50,  armor: 40, defense: 20, max-health: 30, movement-speed: 5}
+  11: {attack-damage: 165, crit-chance: 11, crit-damage: 55,  armor: 44, defense: 22, max-health: 33, movement-speed: 5}
+  12: {attack-damage: 180, crit-chance: 12, crit-damage: 60,  armor: 48, defense: 24, max-health: 36, movement-speed: 6}
+  13: {attack-damage: 195, crit-chance: 13, crit-damage: 65,  armor: 52, defense: 26, max-health: 39, movement-speed: 6}
+  14: {attack-damage: 210, crit-chance: 14, crit-damage: 70,  armor: 56, defense: 28, max-health: 42, movement-speed: 7}
+  15: {attack-damage: 225, crit-chance: 15, crit-damage: 75,  armor: 60, defense: 30, max-health: 45, movement-speed: 7}
+  16: {attack-damage: 240, crit-chance: 16, crit-damage: 80,  armor: 64, defense: 32, max-health: 48, movement-speed: 8}
+  17: {attack-damage: 255, crit-chance: 17, crit-damage: 85,  armor: 68, defense: 34, max-health: 51, movement-speed: 8}
+  18: {attack-damage: 270, crit-chance: 18, crit-damage: 90,  armor: 72, defense: 36, max-health: 54, movement-speed: 9}
+
+# 单独物品覆盖（只影响该物品，没写的星回落到 default）
+items:
+  DIAMOND_SWORD:
+    1:  {attack-damage: 20, crit-chance: 1, crit-damage: 6}
+    2:  {attack-damage: 40, crit-chance: 2, crit-damage: 12}
+    3:  {attack-damage: 60, crit-chance: 3, crit-damage: 18}
+
+# ==================== 护甲分部位属性（1~18 星全部写在这里，可自由增删 key） ====================
+# 说明：护甲不限制属性，行内可以写任意上面列出的 key，例如想给头盔加移速就加 movement-speed: 2
+#       没有写到的星数会回落到 default（但头盔/胸甲等用的是下面自己的表，建议每星都写全）
+armor-stars:
+  # ---------- 头盔 ----------
+  helmet:
+    1:  {max-health: 3,  armor: 2,  defense: 1}
+    2:  {max-health: 6,  armor: 4,  defense: 2}
+    3:  {max-health: 9,  armor: 6,  defense: 3}
+    4:  {max-health: 12, armor: 8,  defense: 4}
+    5:  {max-health: 15, armor: 10, defense: 5}
+    6:  {max-health: 18, armor: 12, defense: 6}
+    7:  {max-health: 21, armor: 14, defense: 7}
+    8:  {max-health: 24, armor: 16, defense: 8}
+    9:  {max-health: 27, armor: 18, defense: 9}
+    10: {max-health: 30, armor: 20, defense: 10}
+    11: {max-health: 33, armor: 22, defense: 11}
+    12: {max-health: 36, armor: 24, defense: 12}
+    13: {max-health: 39, armor: 26, defense: 13}
+    14: {max-health: 42, armor: 28, defense: 14}
+    15: {max-health: 45, armor: 30, defense: 15}
+    16: {max-health: 48, armor: 32, defense: 16}
+    17: {max-health: 51, armor: 34, defense: 17}
+    18: {max-health: 54, armor: 36, defense: 18}
+  # ---------- 胸甲 ----------
+  chestplate:
+    1:  {max-health: 6,   armor: 5,  defense: 2}
+    2:  {max-health: 12,  armor: 10, defense: 4}
+    3:  {max-health: 18,  armor: 15, defense: 6}
+    4:  {max-health: 24,  armor: 20, defense: 8}
+    5:  {max-health: 30,  armor: 25, defense: 10}
+    6:  {max-health: 36,  armor: 30, defense: 12}
+    7:  {max-health: 42,  armor: 35, defense: 14}
+    8:  {max-health: 48,  armor: 40, defense: 16}
+    9:  {max-health: 54,  armor: 45, defense: 18}
+    10: {max-health: 60,  armor: 50, defense: 20}
+    11: {max-health: 66,  armor: 55, defense: 22}
+    12: {max-health: 72,  armor: 60, defense: 24}
+    13: {max-health: 78,  armor: 65, defense: 26}
+    14: {max-health: 84,  armor: 70, defense: 28}
+    15: {max-health: 90,  armor: 75, defense: 30}
+    16: {max-health: 96,  armor: 80, defense: 32}
+    17: {max-health: 102, armor: 85, defense: 34}
+    18: {max-health: 108, armor: 90, defense: 36}
+  # ---------- 护腿 ----------
+  leggings:
+    1:  {max-health: 4,  armor: 3,  defense: 1}
+    2:  {max-health: 8,  armor: 6,  defense: 2}
+    3:  {max-health: 12, armor: 9,  defense: 3}
+    4:  {max-health: 16, armor: 12, defense: 4}
+    5:  {max-health: 20, armor: 15, defense: 5}
+    6:  {max-health: 24, armor: 18, defense: 6}
+    7:  {max-health: 28, armor: 21, defense: 7}
+    8:  {max-health: 32, armor: 24, defense: 8}
+    9:  {max-health: 36, armor: 27, defense: 9}
+    10: {max-health: 40, armor: 30, defense: 10}
+    11: {max-health: 44, armor: 33, defense: 11}
+    12: {max-health: 48, armor: 36, defense: 12}
+    13: {max-health: 52, armor: 39, defense: 13}
+    14: {max-health: 56, armor: 42, defense: 14}
+    15: {max-health: 60, armor: 45, defense: 15}
+    16: {max-health: 64, armor: 48, defense: 16}
+    17: {max-health: 68, armor: 51, defense: 17}
+    18: {max-health: 72, armor: 54, defense: 18}
+  # ---------- 鞋子 ----------
+  boots:
+    1:  {max-health: 2,  armor: 2,  defense: 1}
+    2:  {max-health: 4,  armor: 4,  defense: 2}
+    3:  {max-health: 6,  armor: 6,  defense: 3}
+    4:  {max-health: 8,  armor: 8,  defense: 4}
+    5:  {max-health: 10, armor: 10, defense: 5}
+    6:  {max-health: 12, armor: 12, defense: 6}
+    7:  {max-health: 14, armor: 14, defense: 7}
+    8:  {max-health: 16, armor: 16, defense: 8}
+    9:  {max-health: 18, armor: 18, defense: 9}
+    10: {max-health: 20, armor: 20, defense: 10}
+    11: {max-health: 22, armor: 22, defense: 11}
+    12: {max-health: 24, armor: 24, defense: 12}
+    13: {max-health: 26, armor: 26, defense: 13}
+    14: {max-health: 28, armor: 28, defense: 14}
+    15: {max-health: 30, armor: 30, defense: 15}
+    16: {max-health: 32, armor: 32, defense: 16}
+    17: {max-health: 34, armor: 34, defense: 17}
+    18: {max-health: 36, armor: 36, defense: 18}
+
+# ==================== 按类别自定义 Lore ====================
+# 可用占位符：%attack-damage% %crit-chance% %crit-damage% %max-health% %armor% %defense% %movement-speed% %star%
+# 写了哪一星就用哪套文本，没写的星回落到自动生成
+lore:
+  weapon:
+    1:
+      - "&6[淬炼属性]"
+      - "&7攻击力: &c+%attack-damage%"
+      - "&7暴击几率: &c+%crit-chance%%"
+      - "&7暴击伤害: &c+%crit-damage%%"
+      - "&8淬炼等级: &7%star%/18"
+      - "&d★ %star% 星淬炼"
