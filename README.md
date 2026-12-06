@@ -48,6 +48,26 @@ items:
 
 没写到的星数会自动回落到 `default` 里同星数的数值。
 
+### 护甲按部位自定义（头盔 / 胸甲 / 护腿 / 鞋子）
+
+`stars.yml` 的 `armor-stars` 下四个部位各自一套 1~18 星属性，互不影响：
+
+```yaml
+armor-stars:
+  helmet:
+    1: {max-health: 3, armor: 2, defense: 1}
+    18: {max-health: 54, armor: 36, defense: 18}
+  chestplate:
+    1: {max-health: 6, armor: 5, defense: 2}
+  leggings:
+    1: {max-health: 4, armor: 3, defense: 1}
+  boots:
+    1: {max-health: 2, armor: 2, defense: 1}
+```
+
+护甲的 Lore 默认共用 `lore.armor`，数值占位符会自动按部位取值；
+想给某个部位单独写显示，可以再加 `lore.helmet` / `lore.chestplate` / `lore.leggings` / `lore.boots`。
+
 ### 属性限制（武器 / 护甲）
 
 `config.yml`：

@@ -47,21 +47,92 @@ items:
       attack-damage: 60
       crit-chance: 3
       crit-damage: 18
-      lore:
-        - "&6[淬炼属性]"
-        - "&7攻击力: &c+%attack-damage%"
-        - "&7暴击几率: &c+%crit-chance%"
-        - "&7暴击伤害: &c+%crit-damage%"
-        - "&d★ 3 星淬炼 &7(自定义文本示例)"
-  DIAMOND_CHESTPLATE:
-    1:  {armor: 6,  defense: 3, max-health: 4}
-    2:  {armor: 12, defense: 6, max-health: 8}
-    3:  {armor: 18, defense: 9, max-health: 12}
 
 # ==================== 按类别自定义 Lore ====================
 # 武器统一用 lore.weapon.<星数>，护甲统一用 lore.armor.<星数>，1~18 星都可以单独改
 # 可用占位符：%attack-damage% %crit-chance% %crit-damage% %max-health% %armor% %defense% %star%
 # 写了 lore 就完全按这里的文本显示（不再自动拼属性行）
+# ==================== 护甲分部位星数属性 ====================
+# 头盔/胸甲/护腿/鞋子各自一套 1~18 星属性，互不影响；
+# 数值可随意改，改完 /cl reload 生效。
+armor-stars:
+  helmet:
+    1: {max-health: 3, armor: 2, defense: 1}
+    2: {max-health: 6, armor: 4, defense: 2}
+    3: {max-health: 9, armor: 6, defense: 3}
+    4: {max-health: 12, armor: 8, defense: 4}
+    5: {max-health: 15, armor: 10, defense: 5}
+    6: {max-health: 18, armor: 12, defense: 6}
+    7: {max-health: 21, armor: 14, defense: 7}
+    8: {max-health: 24, armor: 16, defense: 8}
+    9: {max-health: 27, armor: 18, defense: 9}
+    10: {max-health: 30, armor: 20, defense: 10}
+    11: {max-health: 33, armor: 22, defense: 11}
+    12: {max-health: 36, armor: 24, defense: 12}
+    13: {max-health: 39, armor: 26, defense: 13}
+    14: {max-health: 42, armor: 28, defense: 14}
+    15: {max-health: 45, armor: 30, defense: 15}
+    16: {max-health: 48, armor: 32, defense: 16}
+    17: {max-health: 51, armor: 34, defense: 17}
+    18: {max-health: 54, armor: 36, defense: 18}
+  chestplate:
+    1: {max-health: 6, armor: 5, defense: 2}
+    2: {max-health: 12, armor: 10, defense: 4}
+    3: {max-health: 18, armor: 15, defense: 6}
+    4: {max-health: 24, armor: 20, defense: 8}
+    5: {max-health: 30, armor: 25, defense: 10}
+    6: {max-health: 36, armor: 30, defense: 12}
+    7: {max-health: 42, armor: 35, defense: 14}
+    8: {max-health: 48, armor: 40, defense: 16}
+    9: {max-health: 54, armor: 45, defense: 18}
+    10: {max-health: 60, armor: 50, defense: 20}
+    11: {max-health: 66, armor: 55, defense: 22}
+    12: {max-health: 72, armor: 60, defense: 24}
+    13: {max-health: 78, armor: 65, defense: 26}
+    14: {max-health: 84, armor: 70, defense: 28}
+    15: {max-health: 90, armor: 75, defense: 30}
+    16: {max-health: 96, armor: 80, defense: 32}
+    17: {max-health: 102, armor: 85, defense: 34}
+    18: {max-health: 108, armor: 90, defense: 36}
+  leggings:
+    1: {max-health: 4, armor: 3, defense: 1}
+    2: {max-health: 8, armor: 6, defense: 2}
+    3: {max-health: 12, armor: 9, defense: 3}
+    4: {max-health: 16, armor: 12, defense: 4}
+    5: {max-health: 20, armor: 15, defense: 5}
+    6: {max-health: 24, armor: 18, defense: 6}
+    7: {max-health: 28, armor: 21, defense: 7}
+    8: {max-health: 32, armor: 24, defense: 8}
+    9: {max-health: 36, armor: 27, defense: 9}
+    10: {max-health: 40, armor: 30, defense: 10}
+    11: {max-health: 44, armor: 33, defense: 11}
+    12: {max-health: 48, armor: 36, defense: 12}
+    13: {max-health: 52, armor: 39, defense: 13}
+    14: {max-health: 56, armor: 42, defense: 14}
+    15: {max-health: 60, armor: 45, defense: 15}
+    16: {max-health: 64, armor: 48, defense: 16}
+    17: {max-health: 68, armor: 51, defense: 17}
+    18: {max-health: 72, armor: 54, defense: 18}
+  boots:
+    1: {max-health: 2, armor: 2, defense: 1}
+    2: {max-health: 4, armor: 4, defense: 2}
+    3: {max-health: 6, armor: 6, defense: 3}
+    4: {max-health: 8, armor: 8, defense: 4}
+    5: {max-health: 10, armor: 10, defense: 5}
+    6: {max-health: 12, armor: 12, defense: 6}
+    7: {max-health: 14, armor: 14, defense: 7}
+    8: {max-health: 16, armor: 16, defense: 8}
+    9: {max-health: 18, armor: 18, defense: 9}
+    10: {max-health: 20, armor: 20, defense: 10}
+    11: {max-health: 22, armor: 22, defense: 11}
+    12: {max-health: 24, armor: 24, defense: 12}
+    13: {max-health: 26, armor: 26, defense: 13}
+    14: {max-health: 28, armor: 28, defense: 14}
+    15: {max-health: 30, armor: 30, defense: 15}
+    16: {max-health: 32, armor: 32, defense: 16}
+    17: {max-health: 34, armor: 34, defense: 17}
+    18: {max-health: 36, armor: 36, defense: 18}
+
 lore:
   weapon:
     1:

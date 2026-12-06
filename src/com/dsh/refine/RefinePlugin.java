@@ -175,8 +175,8 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
         // 星数属性表
         starTable.defaults.clear();
         starTable.items.clear();
-        starTable.weaponLore.clear();
-        starTable.armorLore.clear();
+        starTable.armorSlots.clear();
+        starTable.lore.clear();
         YamlConfiguration starCfg = loadYaml("stars.yml");
         starTable.maxStars = Math.max(1, starCfg.getInt("max-stars", 18));
         ConfigurationSection defs = starCfg.getConfigurationSection("default");
@@ -216,11 +216,35 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
             }
         }
 
-        // 按类别自定义 Lore：lore.weapon / lore.armor
+        // 护甲分部位属性：armor-stars.helmet / chestplate / leggings / boots
+        ConfigurationSection armorSec = starCfg.getConfigurationSection("armor-stars");
+        if (armorSec != null) {
+            for (String slot : armorSec.getKeys(false)) {
+                ConfigurationSection slotSec = armorSec.getConfigurationSection(slot);
+                if (slotSec == null) {
+                    continue;
+                }
+                Map<Integer, Map<String, Integer>> levels = new LinkedHashMap<Integer, Map<String, Integer>>();
+                for (String key : slotSec.getKeys(false)) {
+                    try {
+                        levels.put(Integer.parseInt(key), readAttrMap(slotSec.getConfigurationSection(key)));
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+                starTable.armorSlots.put(slot.toLowerCase(), levels);
+            }
+        }
+
+        // 自定义 Lore：lore.weapon / lore.armor / lore.helmet ...
         ConfigurationSection loreSec = starCfg.getConfigurationSection("lore");
         if (loreSec != null) {
-            readCategoryLore(loreSec.getConfigurationSection("weapon"), starTable.weaponLore);
-            readCategoryLore(loreSec.getConfigurationSection("armor"), starTable.armorLore);
+            for (String category : loreSec.getKeys(false)) {
+                Map<Integer, List<String>> lines = new LinkedHashMap<Integer, List<String>>();
+                readCategoryLore(loreSec.getConfigurationSection(category), lines);
+                if (!lines.isEmpty()) {
+                    starTable.lore.put(category.toLowerCase(), lines);
+                }
+            }
         }
 
         messages = loadYaml("messages.yml");
@@ -384,6 +408,9 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
             sender.sendMessage(prefix() + ItemUtil.color("&73 星钻石剑属性: &f" + demo));
             java.util.Map<String, Integer> demo2 = starTable.attrsFor(Material.DIAMOND_CHESTPLATE, 3);
             sender.sendMessage(prefix() + ItemUtil.color("&73 星钻石甲属性: &f" + demo2));
+            sender.sendMessage(prefix() + ItemUtil.color("&73 星头盔属性: &f"
+                    + starTable.attrsFor(Material.DIAMOND_HELMET, 3)
+                    + " &7| &73 星靴子属性: &f" + starTable.attrsFor(Material.DIAMOND_BOOTS, 3)));
             List<String> wl = starTable.loreFor(Material.DIAMOND_SWORD, 3);
             List<String> al = starTable.loreFor(Material.DIAMOND_CHESTPLATE, 3);
             sender.sendMessage(prefix() + ItemUtil.color("&7武器 3 星 Lore 行数: &f" + (wl == null ? 0 : wl.size())
