@@ -384,7 +384,7 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
             return true;
         }
         if (args.length == 0) {
-            sender.sendMessage(prefix() + getMsg("help", "&e/cl give <玩家> <淬炼石> [数量]  &7|  &e/cl list  &7|  &e/cl reload"));
+            sender.sendMessage(prefix() + getMsg("help", "&e/cl give <玩家> <淬炼石> [数量]  &7|  &e/cl setstar [玩家] <星数>  &7|  &e/cl list  &7|  &e/cl reload"));
             return true;
         }
         String sub = args[0].toLowerCase();
@@ -417,6 +417,9 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
                     + " &7护甲 3 星 Lore 行数: &f" + (al == null ? 0 : al.size())));
             return true;
         }
+        if (sub.equals("setstar")) {
+            return setStar(sender, args);
+        }
         if (sub.equals("stats")) {
             if (!(sender instanceof Player)) {
                 sender.sendMessage(prefix() + ItemUtil.color("&c该指令只能玩家使用"));
@@ -435,6 +438,84 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor {
             return true;
         }
         sender.sendMessage(prefix() + getMsg("unknown-sub", "&c未知子命令"));
+        return true;
+    }
+
+    /** /cl setstar <星数>  或  /cl setstar <玩家> <星数>：把手持物品设成指定星数并按物品类型套用属性表 */
+    private boolean setStar(CommandSender sender, String[] args) {
+        Player target;
+        int stars;
+        if (args.length == 2) {
+            if (!(sender instanceof Player)) {
+                sender.sendMessage(prefix() + getMsg("setstar-usage", "&e用法: /cl setstar <玩家> <星数>"));
+                return true;
+            }
+            target = (Player) sender;
+            try {
+                stars = Integer.parseInt(args[1]);
+            } catch (NumberFormatException e) {
+                sender.sendMessage(prefix() + getMsg("setstar-usage", "&e用法: /cl setstar <玩家> <星数>"));
+                return true;
+            }
+        } else if (args.length == 3) {
+            target = Bukkit.getPlayerExact(args[1]);
+            if (target == null) {
+                sender.sendMessage(prefix() + getMsg("player-not-found", "&c找不到该玩家"));
+                return true;
+            }
+            try {
+                stars = Integer.parseInt(args[2]);
+            } catch (NumberFormatException e) {
+                sender.sendMessage(prefix() + getMsg("setstar-usage", "&e用法: /cl setstar <玩家> <星数>"));
+                return true;
+            }
+        } else {
+            sender.sendMessage(prefix() + getMsg("setstar-usage", "&e用法: /cl setstar <玩家> <星数>"));
+            return true;
+        }
+
+        ItemStack hand = target.getItemInHand();
+        if (hand == null || hand.getType() == Material.AIR) {
+            sender.sendMessage(prefix() + getMsg("setstar-noitem", "&c目标手上没有物品"));
+            return true;
+        }
+        if (!isRefinable(hand)) {
+            sender.sendMessage(prefix() + getMsg("setstar-notrefinable", "&c这个物品不在可淬炼列表里"));
+            return true;
+        }
+
+        boolean clamped = stars > starTable.maxStars;
+        if (stars > starTable.maxStars) {
+            stars = starTable.maxStars;
+        }
+        if (stars < 0) {
+            stars = 0;
+        }
+
+        if (stars == 0) {
+            target.setItemInHand(ItemUtil.reset(hand));
+        } else {
+            ItemStack copy = hand.clone();
+            copy.setAmount(1);
+            ItemUtil.apply(copy, stars, starTable.attrsFor(copy.getType(), stars), this);
+            target.setItemInHand(copy);
+        }
+        equipmentListener.applyStats(target);
+
+        sender.sendMessage(prefix() + getMsg("setstar-success",
+                "&a已把 &f%player% &a的 &f%item% &a设为 &e%stars% &a星")
+                .replace("%player%", target.getName())
+                .replace("%item%", hand.getType().name())
+                .replace("%stars%", String.valueOf(stars)));
+        if (clamped) {
+            sender.sendMessage(prefix() + getMsg("setstar-clamped", "&7已按最高星数 %max% 星处理")
+                    .replace("%max%", String.valueOf(starTable.maxStars)));
+        }
+        if (!target.equals(sender)) {
+            target.sendMessage(prefix() + getMsg("setstar-notify", "&7你的 &f%item% &7被设置为 &e%stars% &7星")
+                    .replace("%item%", hand.getType().name())
+                    .replace("%stars%", String.valueOf(stars)));
+        }
         return true;
     }
 
