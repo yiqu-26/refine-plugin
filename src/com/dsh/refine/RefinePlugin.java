@@ -474,6 +474,23 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
         if (sub.equals("setstar")) {
             return setStar(sender, args);
         }
+        if (sub.equals("who")) {
+            Player target = args.length >= 2 ? Bukkit.getPlayerExact(args[1]) : (sender instanceof Player ? (Player) sender : null);
+            if (target == null) {
+                sender.sendMessage(prefix() + ItemUtil.color("&c找不到玩家"));
+                return true;
+            }
+            sender.sendMessage(prefix() + ItemUtil.color("&e" + target.getName()
+                    + " &7血量=&f" + String.format("%.2f", target.getHealth()) + "&7/&f" + String.format("%.2f", target.getMaxHealth())
+                    + " &7饥饿=&f" + target.getFoodLevel() + " &7饱和=&f" + String.format("%.2f", target.getSaturation())
+                    + " &7移速=&f" + String.format("%.3f", target.getWalkSpeed())));
+            sender.sendMessage(prefix() + ItemUtil.color("&7位置: &f" + target.getWorld().getName() + " "
+                    + String.format("%.1f", target.getLocation().getX()) + ", "
+                    + String.format("%.1f", target.getLocation().getY()) + ", "
+                    + String.format("%.1f", target.getLocation().getZ())
+                    + " &7飞行=&f" + target.isFlying() + " &7游戏模式=&f" + target.getGameMode()));
+            return true;
+        }
         if (sub.equals("stats")) {
             if (!(sender instanceof Player)) {
                 sender.sendMessage(prefix() + ItemUtil.color("&c该指令只能玩家使用"));

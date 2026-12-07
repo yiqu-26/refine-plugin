@@ -82,17 +82,22 @@ public class HealthDisplay implements Listener {
                 cleanup();
             }
         }, 1200L, 1200L);
+        // 每 tick 都发一次血量包，盖掉服务端自己发的真实血量包（否则界面上血条会瞬间掉一半）
         task = Bukkit.getScheduler().runTaskTimer(plugin, new Runnable() {
             int tick = 0;
 
             @Override
             public void run() {
-                tick += updateTicks;
+                tick++;
+                boolean bar = tick % Math.max(2, updateTicks) == 0;
                 for (Player p : Bukkit.getOnlinePlayers()) {
-                    update(p, tick % 20 == 0);
+                    updateHealthPackets(p, tick % 20 == 0);
+                    if (bar) {
+                        updateActionBar(p);
+                    }
                 }
             }
-        }, 1L, updateTicks);
+        }, 1L, 1L);
         secondTask = Bukkit.getScheduler().runTaskTimer(plugin, new Runnable() {
             @Override
             public void run() {
