@@ -1,0 +1,19 @@
+# 侧边计分板
+enabled: true
+# 标题（黄色）
+title: "&e监狱风云"
+
+# 每行一条，从上到下；空字符串 "" 表示空行
+# 可用占位符：%player% %online% %money% %points% %level% %title%
+lines:
+  - ""
+  - "&f等级: &a%level%"
+  - ""
+  - "&f金币: &6%money%"
+  - "&f点券: &e%points%"
+  - "&f称号: &b%title%"
+  - ""
+  - "&f在线: &a%online%"
+  - "&f菜单: &b/cd"
+  - ""
+  - "&e国服版: 欧迈噶-虎牙宇宙"

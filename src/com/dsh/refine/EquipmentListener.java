@@ -91,6 +91,9 @@ public class EquipmentListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         applyStats(event.getPlayer());
+        if (plugin.getScoreboardManager() != null) {
+            plugin.getScoreboardManager().apply(event.getPlayer());
+        }
     }
 
     @EventHandler

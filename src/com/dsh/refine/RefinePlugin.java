@@ -37,6 +37,7 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
     private final StarTable starTable = new StarTable();
     private FileConfiguration messages;
     private EquipmentListener equipmentListener;
+    private ScoreboardManager scoreboardManager;
 
     private int refineSeconds = 8;
     private int failLoss = 1;
@@ -47,6 +48,7 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
         copyResource("items.yml");
         copyResource("stones.yml");
         copyResource("stars.yml");
+        copyResource("scoreboard.yml");
         copyResource("messages.yml");
         loadAll();
         equipmentListener = new EquipmentListener(this);
@@ -62,6 +64,12 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
             }
         }, 20L, 20L);
         registerRecipes();
+        scoreboardManager = new ScoreboardManager(this);
+        scoreboardManager.load();
+        scoreboardManager.start();
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            scoreboardManager.apply(online);
+        }
         getCommand("cl").setExecutor(this);
         getCommand("cl").setTabCompleter(this);
         getLogger().info("Refine enabled: " + attrDefs.size() + " attributes, " + stones.size() + " stones");
@@ -69,6 +77,9 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
 
     @Override
     public void onDisable() {
+        if (scoreboardManager != null) {
+            scoreboardManager.stop();
+        }
         // 配方随服务器关闭自动失效
     }
 
@@ -366,6 +377,14 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
         }
     }
 
+    public ScoreboardManager getScoreboardManager() {
+        return scoreboardManager;
+    }
+
+    public org.bukkit.configuration.file.YamlConfiguration loadYamlPublic(String name) {
+        return loadYaml(name);
+    }
+
     public EquipmentListener getEquipmentListener() {
         return equipmentListener;
     }
@@ -479,6 +498,13 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
         }
         if (sub.equals("reload")) {
             loadAll();
+            if (scoreboardManager != null) {
+                scoreboardManager.load();
+                scoreboardManager.start();
+                for (Player online : Bukkit.getOnlinePlayers()) {
+                    scoreboardManager.apply(online);
+                }
+            }
             sender.sendMessage(prefix() + getMsg("reloaded", "&a配置已重新加载"));
             return true;
         }

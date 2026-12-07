@@ -86,7 +86,7 @@ attribute-limits:
 - 武器仍然只保留攻击力、暴击几率、暴击伤害
 - **护甲属性不限制 key**：`armor-stars` 里写什么 key 就生效什么（生命/护甲/防御/移速都可以自己加）
 - 护甲属性只取自己部位的表，不会混入武器 default 表
-- **只有钻石 / 铁 / 金防具生成属性**（`config.yml` 的 `armor-tiers` 可改），皮革、锁链等其他护甲一律不给属性
+- **只有配置里列出的护甲材质生成属性**：默认 钻石 / 铁 / 金 / 锁链，`config.yml` 的 `armor-tiers` 可以自由增删
 - 鞋子自带移动速度：每 2 星 +1%（1 星 1%，18 星 9%）
 
 ### 1~18 星 Lore（按武器 / 护甲分类）
@@ -115,6 +115,27 @@ lore:
 
 可用占位符：`%attack-damage%`、`%crit-chance%`、`%crit-damage%`、`%max-health%`、`%armor%`、`%defense%`、`%star%`。
 写了哪个星就用哪套文本，完全按你写的显示；没写的星会回落到自动生成。
+
+### 侧边计分板（scoreboard.yml）
+
+```yaml
+title: "&e监狱风云"
+lines:
+  - ""
+  - "&f等级: &a%level%"
+  - ""
+  - "&f金币: &6%money%"
+  - "&f点券: &e%points%"
+  - "&f称号: &b%title%"
+  - ""
+  - "&f在线: &a%online%"
+  - "&f菜单: &b/cd"
+  - ""
+  - "&e国服版: 欧迈噶-虎牙宇宙"
+```
+
+占位符：`%player%` `%online%` `%money%` `%points%` `%level%` `%title%`。
+金币来自 Vault 经济（Essentials），在线人数每秒刷新；等级/称号默认留空，改 `%level%`/`%title%` 的替换逻辑即可接插件。
 
 ### 淬炼石成功率
 
