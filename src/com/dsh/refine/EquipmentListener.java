@@ -63,6 +63,10 @@ public class EquipmentListener implements Listener {
 
     /** 生命上限 / 移速这类需要写到玩家身上的属性 */
     public void applyStats(Player player) {
+        // 装了 ItemSword 后，生命上限/移速统一由它处理（会合并 Refine 的属性），这里不重复设置
+        if (org.bukkit.Bukkit.getPluginManager().getPlugin("ItemSword") != null) {
+            return;
+        }
         Map<String, Integer> t = totals(player);
         double maxHealth = 20.0 + get(t, "max-health");
         if (player.getMaxHealth() != maxHealth) {
@@ -81,6 +85,9 @@ public class EquipmentListener implements Listener {
     }
 
     public void resetStats(Player player) {
+        if (org.bukkit.Bukkit.getPluginManager().getPlugin("ItemSword") != null) {
+            return;
+        }
         player.setMaxHealth(20.0);
         player.setWalkSpeed(0.2f);
         if (player.getHealth() > 20.0) {
