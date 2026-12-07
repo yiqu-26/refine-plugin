@@ -38,6 +38,7 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
     private FileConfiguration messages;
     private EquipmentListener equipmentListener;
     private ScoreboardManager scoreboardManager;
+    private HealthDisplay healthDisplay;
 
     private int refineSeconds = 8;
     private int failLoss = 1;
@@ -70,6 +71,9 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
         for (Player online : Bukkit.getOnlinePlayers()) {
             scoreboardManager.apply(online);
         }
+        healthDisplay = new HealthDisplay(this);
+        getServer().getPluginManager().registerEvents(healthDisplay, this);
+        healthDisplay.start();
         getCommand("cl").setExecutor(this);
         getCommand("cl").setTabCompleter(this);
         getLogger().info("Refine enabled: " + attrDefs.size() + " attributes, " + stones.size() + " stones");
@@ -79,6 +83,9 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
     public void onDisable() {
         if (scoreboardManager != null) {
             scoreboardManager.stop();
+        }
+        if (healthDisplay != null) {
+            healthDisplay.stop();
         }
         // 配方随服务器关闭自动失效
     }
@@ -504,6 +511,10 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
                 for (Player online : Bukkit.getOnlinePlayers()) {
                     scoreboardManager.apply(online);
                 }
+            }
+            if (healthDisplay != null) {
+                healthDisplay.stop();
+                healthDisplay.start();
             }
             sender.sendMessage(prefix() + getMsg("reloaded", "&a配置已重新加载"));
             return true;

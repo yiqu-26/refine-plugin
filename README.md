@@ -116,6 +116,13 @@ lore:
 可用占位符：`%attack-damage%`、`%crit-chance%`、`%crit-damage%`、`%max-health%`、`%armor%`、`%defense%`、`%star%`。
 写了哪个星就用哪套文本，完全按你写的显示；没写的星会回落到自动生成。
 
+### 血条 / 头顶信息
+
+- 客户端血条**固定 10 颗心**（服务端把客户端 maxHealth 伪造成 20，生命上限加成不再堆心）
+- 物品栏上方居中显示一行：`❤ 当前血量 / 生命上限`
+- 玩家名牌后缀显示 `当前/上限`
+- 头顶透明 ArmorStand 气泡显示 `Ping:xx | CPS:xx`（CPS 按左键挥动统计，Ping 读服务端延迟）
+
 ### 侧边计分板（scoreboard.yml）
 
 ```yaml
