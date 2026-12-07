@@ -122,6 +122,9 @@ lore:
 - 物品栏上方居中显示一行：`❤ 当前血量 / 生命上限`
 - 玩家名牌后缀显示 `当前/上限`
 - 头顶透明 ArmorStand 气泡显示 `Ping:xx | CPS:xx`（CPS 按左键挥动统计，Ping 读服务端延迟）
+- 气泡实体是**玩家的乘客**，位置零延迟跟随；名牌后缀所有人可见
+- 显示样式在 `overhead.yml` 里改：`action-bar` / `nametag-suffix` / `hologram` / `update-ticks`，
+  占位符 `%health% %max-health% %ping% %cps% %player%`，改完 `/cl reload`
 
 ### 侧边计分板（scoreboard.yml）
 

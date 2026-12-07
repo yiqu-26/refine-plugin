@@ -1,0 +1,19 @@
+# 头顶 / 血条显示（Refine）
+# 占位符：%health% 当前血量  %max-health% 血量上限  %ping% 延迟  %cps% 每秒点击  %player% 名字
+# 颜色用 & 代码
+
+enabled: true
+
+# 文字刷新间隔（tick，20 tick = 1 秒）；实体本身作为玩家乘客，位置零延迟
+update-ticks: 3
+
+# 物品栏上方那行（actionbar，居中）
+action-bar: "&c\u2764 %health% &7/ &c%max-health%"
+
+# 名牌后缀（所有人可见；最多 16 字符，超出会被截断）
+nametag-suffix: " &c\u2764%health%&7/&c%max-health%"
+
+# 头顶文字（ArmorStand 乘客，所有人可见，实时跟随）
+# 想换样式/加内容都在这里改，例如：
+#   hologram: "&bPing:%ping% &7| &bCPS:%cps% &7| &c%health%/%max-health%"
+hologram: "&bPing:%ping% &7| &bCPS:%cps%"

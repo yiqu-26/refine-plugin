@@ -12,6 +12,7 @@ import net.minecraft.server.v1_8_R3.PacketPlayOutUpdateHealth;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -31,11 +32,13 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * 血条显示：
- *  - 客户端血条固定 10 颗心（把客户端 maxHealth 伪造成 20）
- *  - 物品栏上方居中 actionbar 显示 "❤ 当前 / 上限"
- *  - 头顶气泡（ArmorStand）显示 Ping / CPS
- *  - 玩家名牌后缀显示血量
+ * 头顶 / 血条显示（全部实时跟随，其他玩家也能看到）
+ *
+ * overhead.yml：
+ *   action-bar       物品栏上方那行
+ *   nametag-suffix   名牌后缀
+ *   hologram         头顶那行（ArmorStand 作为玩家乘客，零延迟跟随）
+ * 占位符：%health% %max-health% %ping% %cps% %player%
  */
 public class HealthDisplay implements Listener {
 
@@ -43,46 +46,67 @@ public class HealthDisplay implements Listener {
     private final Map<UUID, Integer> swings = new HashMap<UUID, Integer>();
     private final Map<UUID, Integer> cps = new HashMap<UUID, Integer>();
     private final Map<UUID, ArmorStand> holograms = new HashMap<UUID, ArmorStand>();
-    private BukkitTask healthTask;
+    private BukkitTask task;
+    private BukkitTask secondTask;
     private boolean warned = false;
-    private BukkitTask cpsTask;
+
+    private boolean enabled = true;
+    private int updateTicks = 3;
+    private String actionBar = "&c\u2764 %health% &7/ &c%max-health%";
+    private String nametagSuffix = " &c\u2764%health%&7/&c%max-health%";
+    private String hologram = "&bPing:%ping% &7| &bCPS:%cps%";
 
     public HealthDisplay(RefinePlugin plugin) {
         this.plugin = plugin;
     }
 
+    public void reload() {
+        org.bukkit.configuration.file.YamlConfiguration cfg = plugin.loadYamlPublic("overhead.yml");
+        enabled = cfg.getBoolean("enabled", true);
+        updateTicks = Math.max(1, cfg.getInt("update-ticks", 3));
+        actionBar = cfg.getString("action-bar", "&c\u2764 %health% &7/ &c%max-health%");
+        nametagSuffix = cfg.getString("nametag-suffix", " &c\u2764%health%&7/&c%max-health%");
+        hologram = cfg.getString("hologram", "&bPing:%ping% &7| &bCPS:%cps%");
+    }
+
     public void start() {
-        healthTask = Bukkit.getScheduler().runTaskTimer(plugin, new Runnable() {
+        stop();
+        if (!enabled) {
+            return;
+        }
+        // 主任务：每 updateTicks 更新文字 / 保证乘客实体存在
+        task = Bukkit.getScheduler().runTaskTimer(plugin, new Runnable() {
+            int tick = 0;
+
             @Override
             public void run() {
+                tick += updateTicks;
                 for (Player p : Bukkit.getOnlinePlayers()) {
-                    updateHealth(p);
+                    updateAll(p, tick % 20 == 0);
                 }
             }
-        }, 10L, 10L);
-        cpsTask = Bukkit.getScheduler().runTaskTimer(plugin, new Runnable() {
+        }, 1L, updateTicks);
+        // 每秒重置 CPS
+        secondTask = Bukkit.getScheduler().runTaskTimer(plugin, new Runnable() {
             @Override
             public void run() {
                 for (Player p : Bukkit.getOnlinePlayers()) {
                     UUID id = p.getUniqueId();
                     cps.put(id, swings.containsKey(id) ? swings.get(id) : 0);
                     swings.put(id, 0);
-                    updateNametag(p);
-                    updateHologram(p);
                 }
             }
         }, 20L, 20L);
-        for (Player p : Bukkit.getOnlinePlayers()) {
-            apply(p);
-        }
     }
 
     public void stop() {
-        if (healthTask != null) {
-            healthTask.cancel();
+        if (task != null) {
+            task.cancel();
+            task = null;
         }
-        if (cpsTask != null) {
-            cpsTask.cancel();
+        if (secondTask != null) {
+            secondTask.cancel();
+            secondTask = null;
         }
         for (ArmorStand stand : holograms.values()) {
             stand.remove();
@@ -91,9 +115,98 @@ public class HealthDisplay implements Listener {
     }
 
     public void apply(Player player) {
-        updateHealth(player);
-        updateNametag(player);
-        updateHologram(player);
+        updateAll(player, true);
+    }
+
+    private void updateAll(Player p, boolean full) {
+        if (!enabled) {
+            return;
+        }
+        updateHealthPackets(p, full);
+        updateActionBar(p);
+        updateNametag(p);
+        updateHologram(p);
+    }
+
+    private double realMax(Player p) {
+        return Math.max(1.0, p.getMaxHealth());
+    }
+
+    /** 客户端血条固定 10 颗心（maxHealth 伪造 20），血量按比例缩放 */
+    private void updateHealthPackets(Player p, boolean full) {
+        double max = realMax(p);
+        double health = Math.max(0, Math.min(p.getHealth(), max));
+        float shown = (float) Math.min(20.0, health * 20.0 / max);
+        try {
+            if (full) {
+                sendPacket(p, new PacketPlayOutUpdateAttributes(p.getEntityId(),
+                        java.util.Collections.singletonList(new FakeAttribute())));
+            }
+            sendPacket(p, new PacketPlayOutUpdateHealth(shown, p.getFoodLevel(), p.getSaturation()));
+        } catch (Throwable t) {
+            if (!warned) {
+                warned = true;
+                plugin.getLogger().warning("血量显示发包失败: " + t);
+            }
+        }
+    }
+
+    private void updateActionBar(Player p) {
+        try {
+            sendActionBar(p, render(actionBar, p));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void updateNametag(Player p) {
+        try {
+            Scoreboard board = Bukkit.getScoreboardManager().getMainScoreboard();
+            Team team = board.getTeam(teamName(p));
+            if (team == null) {
+                team = board.registerNewTeam(teamName(p));
+            }
+            if (!team.hasEntry(p.getName())) {
+                team.addEntry(p.getName());
+            }
+            team.setSuffix(limit(ItemUtil.color(render(nametagSuffix, p))));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 头顶文字：ArmorStand 直接挂在玩家身上，跟随零延迟 */
+    private void updateHologram(Player p) {
+        try {
+            ArmorStand stand = holograms.get(p.getUniqueId());
+            if (stand == null || stand.isDead() || !stand.getWorld().equals(p.getWorld())) {
+                if (stand != null) {
+                    stand.remove();
+                }
+                stand = p.getWorld().spawn(p.getLocation(), ArmorStand.class);
+                stand.setVisible(false);
+                stand.setGravity(false);
+                stand.setSmall(true);
+                stand.setMarker(true);
+                stand.setBasePlate(false);
+                stand.setCustomNameVisible(true);
+                holograms.put(p.getUniqueId(), stand);
+            }
+            Entity passenger = p.getPassenger();
+            if (passenger == null || !passenger.getUniqueId().equals(stand.getUniqueId())) {
+                try {
+                    if (passenger != null) {
+                        p.eject();
+                    }
+                    p.setPassenger(stand);
+                } catch (Throwable ignored) {
+                }
+            }
+            if (!stand.getUniqueId().equals(p.getPassenger() == null ? stand.getUniqueId() : p.getPassenger().getUniqueId())) {
+                // 上不去就退化为跟随传送
+                stand.teleport(p.getLocation().add(0, 2.2, 0));
+            }
+            stand.setCustomName(ItemUtil.color(render(hologram, p)));
+        } catch (Throwable ignored) {
+        }
     }
 
     @EventHandler
@@ -126,65 +239,14 @@ public class HealthDisplay implements Listener {
         }
     }
 
-    private double realMax(Player p) {
-        return Math.max(1.0, p.getMaxHealth());
-    }
-
-    /** 客户端血条固定 10 颗心 + actionbar 数字 */
-    private void updateHealth(Player p) {
-        double max = realMax(p);
-        double health = Math.max(0, Math.min(p.getHealth(), max));
-        float shown = (float) Math.min(20.0, health * 20.0 / max);
-        try {
-            sendPacket(p, new PacketPlayOutUpdateHealth(shown, p.getFoodLevel(), p.getSaturation()));
-            sendPacket(p, new PacketPlayOutUpdateAttributes(p.getEntityId(),
-                    java.util.Collections.singletonList(new FakeAttribute())));
-            String text = ChatColor.RED + "\u2764 " + ChatColor.WHITE + fmt(health)
-                    + ChatColor.GRAY + " / " + ChatColor.RED + fmt(max);
-            sendActionBar(p, text);
-        } catch (Throwable t) {
-            if (!warned) {
-                warned = true;
-                plugin.getLogger().warning("血量显示发包失败: " + t);
-            }
-        }
-    }
-
-    /** 名牌后缀显示血量 */
-    private void updateNametag(Player p) {
-        try {
-            Scoreboard board = Bukkit.getScoreboardManager().getMainScoreboard();
-            Team team = board.getTeam(teamName(p));
-            if (team == null) {
-                team = board.registerNewTeam(teamName(p));
-            }
-            if (!team.hasEntry(p.getName())) {
-                team.addEntry(p.getName());
-            }
-            team.setSuffix(ChatColor.RED + fmt(p.getHealth()) + ChatColor.GRAY + "/" + fmt(realMax(p)));
-        } catch (Throwable ignored) {
-        }
-    }
-
-    /** 头顶气泡：Ping / CPS */
-    private void updateHologram(Player p) {
-        try {
-            ArmorStand stand = holograms.get(p.getUniqueId());
-            if (stand == null || stand.isDead()) {
-                stand = p.getWorld().spawn(p.getLocation().add(0, 2.4, 0), ArmorStand.class);
-                stand.setVisible(false);
-                stand.setGravity(false);
-                stand.setSmall(true);
-                stand.setMarker(true);
-                stand.setBasePlate(false);
-                stand.setCustomNameVisible(true);
-                holograms.put(p.getUniqueId(), stand);
-            }
-            stand.setCustomName(ChatColor.AQUA + "Ping:" + ChatColor.WHITE + ping(p)
-                    + ChatColor.GRAY + " | " + ChatColor.AQUA + "CPS:" + ChatColor.WHITE + cpsOf(p));
-            stand.teleport(p.getLocation().add(0, 2.4, 0));
-        } catch (Throwable ignored) {
-        }
+    private String render(String template, Player p) {
+        String s = template == null ? "" : template;
+        s = s.replace("%player%", p.getName());
+        s = s.replace("%health%", fmt(p.getHealth()));
+        s = s.replace("%max-health%", fmt(realMax(p)));
+        s = s.replace("%ping%", String.valueOf(ping(p)));
+        s = s.replace("%cps%", String.valueOf(cpsOf(p)));
+        return s;
     }
 
     private int cpsOf(Player p) {
@@ -217,6 +279,28 @@ public class HealthDisplay implements Listener {
         return "hp_" + n;
     }
 
+    /** 队伍后缀最多 16 字符（含颜色码），超长安全截断 */
+    private String limit(String s) {
+        if (s == null) {
+            return "";
+        }
+        StringBuilder out = new StringBuilder();
+        int visible = 0;
+        int i = 0;
+        while (i < s.length() && visible < 16) {
+            char c = s.charAt(i);
+            if (c == '\u00a7' && i + 1 < s.length()) {
+                out.append(c).append(s.charAt(i + 1));
+                i += 2;
+                continue;
+            }
+            out.append(c);
+            visible++;
+            i++;
+        }
+        return out.toString();
+    }
+
     private void sendActionBar(Player p, String text) throws Exception {
         IChatBaseComponent base = IChatBaseComponent.ChatSerializer.a("{\"text\":\"" + escape(text) + "\"}");
         sendPacket(p, new PacketPlayOutChat(base, (byte) 2));
@@ -238,7 +322,7 @@ public class HealthDisplay implements Listener {
         }
     }
 
-    /** 伪造一个 maxHealth = 20 的属性实例，让客户端只显示 10 颗心 */
+    /** 伪造 maxHealth = 20 的属性实例，让客户端只显示 10 颗心 */
     private static class FakeAttribute implements AttributeInstance {
         public IAttribute getAttribute() {
             return GenericAttributes.maxHealth;

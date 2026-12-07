@@ -50,6 +50,7 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
         copyResource("stones.yml");
         copyResource("stars.yml");
         copyResource("scoreboard.yml");
+        copyResource("overhead.yml");
         copyResource("messages.yml");
         loadAll();
         equipmentListener = new EquipmentListener(this);
@@ -73,6 +74,7 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
         }
         healthDisplay = new HealthDisplay(this);
         getServer().getPluginManager().registerEvents(healthDisplay, this);
+        healthDisplay.reload();
         healthDisplay.start();
         getCommand("cl").setExecutor(this);
         getCommand("cl").setTabCompleter(this);
@@ -514,6 +516,7 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
             }
             if (healthDisplay != null) {
                 healthDisplay.stop();
+                healthDisplay.reload();
                 healthDisplay.start();
             }
             sender.sendMessage(prefix() + getMsg("reloaded", "&a配置已重新加载"));
