@@ -43,7 +43,7 @@ public class HealthDisplay implements Listener {
 
     private boolean enabled = true;
     private int updateTicks = 10;
-    private String actionBar = "&c\u2764 &f%health% &eCPS:%cps%";
+    private String actionBar = "&c\u2764 &a%health% &7/ &c%max-health%";
 
     public HealthDisplay(RefinePlugin plugin) {
         this.plugin = plugin;
@@ -53,7 +53,7 @@ public class HealthDisplay implements Listener {
         org.bukkit.configuration.file.YamlConfiguration cfg = plugin.loadYamlPublic("overhead.yml");
         enabled = cfg.getBoolean("enabled", true);
         updateTicks = Math.max(1, cfg.getInt("update-ticks", 10));
-        actionBar = cfg.getString("action-bar", "&c\u2764 &f%health% &eCPS:%cps%");
+        actionBar = cfg.getString("action-bar", "&c\u2764 &a%health% &7/ &c%max-health%");
         try {
             cfg.set("hologram", null);
             cfg.set("nametag-suffix", null);

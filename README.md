@@ -120,7 +120,7 @@ lore:
 
 - 客户端血条**固定 10 颗心**（服务端把客户端 maxHealth 伪造成 20，生命上限加成不再堆心）
 - 客户端血条固定 **两排共 20 颗心**（maxHealth 伪造成 40，血量按比例缩放）
-- 物品栏上方居中显示：`❤ 当前血量 CPS:xx`（样式在 overhead.yml 的 action-bar 改）
+- 物品栏上方居中显示：`❤ 当前血量 / 血量上限`（红心、绿色当前值、灰色斜杠、红色上限；样式在 overhead.yml 的 action-bar 改）
 - 头顶气泡与名牌后缀已移除（插件启动时会自动清理残留的浮动实体）
   占位符 `%health% %max-health% %ping% %cps% %player%`，改完 `/cl reload`
 

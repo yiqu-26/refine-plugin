@@ -8,4 +8,4 @@ enabled: true
 update-ticks: 5
 
 # 物品栏上方居中显示
-action-bar: "&c\u2764 &f%health% &eCPS:%cps%"
+action-bar: "&c\u2764 &a%health% &7/ &c%max-health%"
