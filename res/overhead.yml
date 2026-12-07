@@ -5,7 +5,7 @@
 enabled: true
 
 # 刷新间隔（tick，20 tick = 1 秒）
-update-ticks: 10
+update-ticks: 5
 
 # 物品栏上方居中显示
-action-bar: "&c\u2764 %health% &7/ &c%max-health%"
+action-bar: "&c\u2764 &f%health% &eCPS:%cps%"

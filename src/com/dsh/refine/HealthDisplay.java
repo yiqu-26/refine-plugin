@@ -14,13 +14,18 @@ import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerAnimationEvent;
+import org.bukkit.event.player.PlayerAnimationType;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.Team;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -30,12 +35,15 @@ import java.util.UUID;
 public class HealthDisplay implements Listener {
 
     private final RefinePlugin plugin;
+    private final Map<UUID, Integer> swings = new HashMap<UUID, Integer>();
+    private final Map<UUID, Integer> cps = new HashMap<UUID, Integer>();
     private BukkitTask task;
+    private BukkitTask secondTask;
     private boolean warned = false;
 
     private boolean enabled = true;
     private int updateTicks = 10;
-    private String actionBar = "&c\u2764 %health% &7/ &c%max-health%";
+    private String actionBar = "&c\u2764 &f%health% &eCPS:%cps%";
 
     public HealthDisplay(RefinePlugin plugin) {
         this.plugin = plugin;
@@ -45,7 +53,7 @@ public class HealthDisplay implements Listener {
         org.bukkit.configuration.file.YamlConfiguration cfg = plugin.loadYamlPublic("overhead.yml");
         enabled = cfg.getBoolean("enabled", true);
         updateTicks = Math.max(1, cfg.getInt("update-ticks", 10));
-        actionBar = cfg.getString("action-bar", "&c\u2764 %health% &7/ &c%max-health%");
+        actionBar = cfg.getString("action-bar", "&c\u2764 &f%health% &eCPS:%cps%");
         try {
             cfg.set("hologram", null);
             cfg.set("nametag-suffix", null);
@@ -67,6 +75,13 @@ public class HealthDisplay implements Listener {
                 cleanup();
             }
         }, 100L);
+        // 定期再扫一遍，防止旧存档里的残留实体延迟加载后复活
+        Bukkit.getScheduler().runTaskTimer(plugin, new Runnable() {
+            @Override
+            public void run() {
+                cleanup();
+            }
+        }, 1200L, 1200L);
         task = Bukkit.getScheduler().runTaskTimer(plugin, new Runnable() {
             int tick = 0;
 
@@ -78,12 +93,34 @@ public class HealthDisplay implements Listener {
                 }
             }
         }, 1L, updateTicks);
+        secondTask = Bukkit.getScheduler().runTaskTimer(plugin, new Runnable() {
+            @Override
+            public void run() {
+                for (Player p : Bukkit.getOnlinePlayers()) {
+                    UUID id = p.getUniqueId();
+                    cps.put(id, swings.containsKey(id) ? swings.get(id) : 0);
+                    swings.put(id, 0);
+                }
+            }
+        }, 20L, 20L);
     }
 
     public void stop() {
         if (task != null) {
             task.cancel();
             task = null;
+        }
+        if (secondTask != null) {
+            secondTask.cancel();
+            secondTask = null;
+        }
+    }
+
+    @EventHandler
+    public void onSwing(PlayerAnimationEvent event) {
+        if (event.getAnimationType() == PlayerAnimationType.ARM_SWING) {
+            Integer n = swings.get(event.getPlayer().getUniqueId());
+            swings.put(event.getPlayer().getUniqueId(), (n == null ? 0 : n) + 1);
         }
     }
 
@@ -138,7 +175,8 @@ public class HealthDisplay implements Listener {
     private void updateHealthPackets(Player p, boolean full) {
         double max = realMax(p);
         double health = Math.max(0, Math.min(p.getHealth(), max));
-        float shown = (float) Math.min(20.0, health * 20.0 / max);
+        // 客户端显示两排共 20 颗心（maxHealth 40）
+        float shown = (float) Math.min(40.0, health * 40.0 / max);
         try {
             if (full) {
                 sendPacket(p, new PacketPlayOutUpdateAttributes(p.getEntityId(),
@@ -155,7 +193,7 @@ public class HealthDisplay implements Listener {
 
     private void updateActionBar(Player p) {
         try {
-            sendActionBar(p, render(actionBar, p));
+            sendActionBar(p, ItemUtil.color(render(actionBar, p)));
         } catch (Throwable ignored) {
         }
     }
@@ -165,7 +203,13 @@ public class HealthDisplay implements Listener {
         s = s.replace("%player%", p.getName());
         s = s.replace("%health%", fmt(p.getHealth()));
         s = s.replace("%max-health%", fmt(realMax(p)));
+        s = s.replace("%cps%", String.valueOf(cpsOf(p)));
         return s;
+    }
+
+    private int cpsOf(Player p) {
+        Integer v = cps.get(p.getUniqueId());
+        return v == null ? 0 : v;
     }
 
     private String fmt(double v) {
@@ -202,7 +246,7 @@ public class HealthDisplay implements Listener {
         }
 
         public double b() {
-            return 20.0;
+            return 40.0;
         }
 
         public void setValue(double d) {
@@ -231,7 +275,7 @@ public class HealthDisplay implements Listener {
         }
 
         public double getValue() {
-            return 20.0;
+            return 40.0;
         }
     }
 }
