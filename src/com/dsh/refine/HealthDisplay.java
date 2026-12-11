@@ -181,13 +181,12 @@ public class HealthDisplay implements Listener {
     }
 
     private void updateHealthPackets(Player p, boolean full) {
-        if (fakeHearts) {
-            installFilter(p);
-        }
         if (!fakeHearts) {
-            // 不伪造血条：交给原版自己同步，回血/受伤都不会闪红
+            // 不伪造血条：交给原版自己同步，回血/受伤都不会闪红，也不会误判死亡
+            removeFilter(p);
             return;
         }
+        installFilter(p);
         double max = realMax(p);
         double health = Math.max(0, Math.min(p.getHealth(), max));
         // 客户端显示两排共 20 颗心（maxHealth 40）
@@ -244,6 +243,19 @@ public class HealthDisplay implements Listener {
             io.netty.channel.Channel channel = (io.netty.channel.Channel) nm.getClass().getField("channel").get(nm);
             if (channel.pipeline().get("dsh_health") == null) {
                 channel.pipeline().addFirst("dsh_health", new HealthFilter());
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void removeFilter(Player p) {
+        try {
+            Object handle = p.getClass().getMethod("getHandle").invoke(p);
+            Object conn = handle.getClass().getField("playerConnection").get(handle);
+            Object nm = conn.getClass().getField("networkManager").get(conn);
+            io.netty.channel.Channel channel = (io.netty.channel.Channel) nm.getClass().getField("channel").get(nm);
+            if (channel.pipeline().get("dsh_health") != null) {
+                channel.pipeline().remove("dsh_health");
             }
         } catch (Throwable ignored) {
         }
