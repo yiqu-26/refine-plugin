@@ -35,6 +35,7 @@ import java.util.UUID;
 public class HealthDisplay implements Listener {
 
     private final RefinePlugin plugin;
+    private final Map<UUID, Float> lastShown = new HashMap<UUID, Float>();
     private final Map<UUID, Integer> swings = new HashMap<UUID, Integer>();
     private final Map<UUID, Integer> cps = new HashMap<UUID, Integer>();
     private BukkitTask task;
@@ -187,23 +188,26 @@ public class HealthDisplay implements Listener {
         }
         installFilter(p);
         try {
-            // 只补发"客户端上限=40"的属性包；血量包不自己发，改为在 netty 层把服务端的血量包改写成分段缩放值
-            PacketPlayOutUpdateAttributes attr = new PacketPlayOutUpdateAttributes(p.getEntityId(),
-                    java.util.Collections.singletonList(new FakeAttribute()));
-            HealthFilter.ALLOW.add(attr);
-            sendPacket(p, attr);
-            // 上限变化时服务端不会主动发血量包，这里每轮补一条缩放后的血量包，保证穿/脱装备立即刷新
             double real = Math.max(0, Math.min(p.getHealth(), realMax(p)));
-            float shown = (float) Math.min(40.0, real * 40.0 / realMax(p));
-            PacketPlayOutUpdateHealth hp = new PacketPlayOutUpdateHealth(shown, p.getFoodLevel(), p.getSaturation());
-            HealthFilter.ALLOW.add(hp);
-            sendPacket(p, hp);
+            float shown = quantize(real * 40.0 / realMax(p));
+            Float prev = lastShown.get(p.getUniqueId());
+            if (prev == null || Math.abs(prev - shown) > 0.001) {
+                PacketPlayOutUpdateHealth hp = new PacketPlayOutUpdateHealth(shown, p.getFoodLevel(), p.getSaturation());
+                HealthFilter.ALLOW.add(hp);
+                sendPacket(p, hp);
+                lastShown.put(p.getUniqueId(), shown);
+            }
         } catch (Throwable t) {
             if (!warned) {
                 warned = true;
                 plugin.getLogger().warning("血量显示发包失败: " + t);
             }
         }
+    }
+
+    static float quantize(double v) {
+        double x = Math.max(0.0, Math.min(40.0, v));
+        return (float) (Math.round(x * 2.0) / 2.0);
     }
 
     private void updateActionBar(Player p) {
@@ -284,11 +288,20 @@ public class HealthDisplay implements Listener {
                         healthField.setAccessible(true);
                     }
                     float real = healthField.getFloat(msg);
-                    float scaled = (float) Math.min(40.0, real * 40.0 / Math.max(1.0, player.getMaxHealth()));
+                    float scaled = quantize(real * 40.0 / Math.max(1.0, player.getMaxHealth()));
                     healthField.setFloat(msg, scaled);
                 } else if (msg instanceof PacketPlayOutUpdateAttributes) {
                     if (!ALLOW.remove(msg)) {
-                        promise.setSuccess();
+                        int entityId = player.getEntityId();
+                        try {
+                            java.lang.reflect.Field idField = PacketPlayOutUpdateAttributes.class.getDeclaredField("a");
+                            idField.setAccessible(true);
+                            entityId = idField.getInt(msg);
+                        } catch (Throwable ignored) {
+                        }
+                        PacketPlayOutUpdateAttributes fake = new PacketPlayOutUpdateAttributes(entityId,
+                                java.util.Collections.singletonList(new FakeAttribute()));
+                        super.write(ctx, fake, promise);
                         return;
                     }
                 }
