@@ -48,7 +48,7 @@ public class HealthDisplay implements Listener {
     private int updateTicks = 10;
     private String actionBar = "&c\u2764 &a%health% &7/ &c%max-health%";
     /** true=把客户端血条固定成两排(伪造 maxHealth)；false=按真实上限显示，不会出现回血闪红 */
-    private boolean fakeHearts = true;
+    private boolean fakeHearts = false;
 
     public HealthDisplay(RefinePlugin plugin) {
         this.plugin = plugin;
@@ -59,7 +59,7 @@ public class HealthDisplay implements Listener {
         enabled = cfg.getBoolean("enabled", true);
         updateTicks = Math.max(1, cfg.getInt("update-ticks", 10));
         actionBar = cfg.getString("action-bar", "&c\u2764 &a%health% &7/ &c%max-health%");
-        fakeHearts = cfg.getBoolean("fake-hearts", true);
+        fakeHearts = cfg.getBoolean("fake-hearts", false);
         try {
             cfg.set("hologram", null);
             cfg.set("nametag-suffix", null);
