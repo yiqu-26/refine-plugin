@@ -45,7 +45,7 @@ public class HealthDisplay implements Listener {
     private int updateTicks = 10;
     private String actionBar = "&c\u2764 &a%health% &7/ &c%max-health%";
     /** true=把客户端血条固定成两排(伪造 maxHealth)；false=按真实上限显示，不会出现回血闪红 */
-    private boolean fakeHearts = false;
+    private boolean fakeHearts = true;
 
     public HealthDisplay(RefinePlugin plugin) {
         this.plugin = plugin;
@@ -56,7 +56,7 @@ public class HealthDisplay implements Listener {
         enabled = cfg.getBoolean("enabled", true);
         updateTicks = Math.max(1, cfg.getInt("update-ticks", 10));
         actionBar = cfg.getString("action-bar", "&c\u2764 &a%health% &7/ &c%max-health%");
-        fakeHearts = cfg.getBoolean("fake-hearts", false);
+        fakeHearts = cfg.getBoolean("fake-hearts", true);
         try {
             cfg.set("hologram", null);
             cfg.set("nametag-suffix", null);
@@ -181,6 +181,9 @@ public class HealthDisplay implements Listener {
     }
 
     private void updateHealthPackets(Player p, boolean full) {
+        if (fakeHearts) {
+            installFilter(p);
+        }
         if (!fakeHearts) {
             // 不伪造血条：交给原版自己同步，回血/受伤都不会闪红
             return;
@@ -194,7 +197,9 @@ public class HealthDisplay implements Listener {
                 sendPacket(p, new PacketPlayOutUpdateAttributes(p.getEntityId(),
                         java.util.Collections.singletonList(new FakeAttribute())));
             }
-            sendPacket(p, new PacketPlayOutUpdateHealth(shown, p.getFoodLevel(), p.getSaturation()));
+            PacketPlayOutUpdateHealth hp = new PacketPlayOutUpdateHealth(shown, p.getFoodLevel(), p.getSaturation());
+            HealthFilter.ALLOW.add(hp);
+            sendPacket(p, hp);
         } catch (Throwable t) {
             if (!warned) {
                 warned = true;
@@ -212,27 +217,11 @@ public class HealthDisplay implements Listener {
 
     private String render(String template, Player p) {
         String s = template == null ? "" : template;
-        double[] totals = totals(p);
         s = s.replace("%player%", p.getName());
-        s = s.replace("%health%", fmt(totals[0]));
-        s = s.replace("%max-health%", fmt(totals[1]));
+        s = s.replace("%health%", fmt(p.getHealth()));
+        s = s.replace("%max-health%", fmt(realMax(p)));
         s = s.replace("%cps%", String.valueOf(cpsOf(p)));
         return s;
-    }
-
-    /** 如果装了 ItemSword，把它的虚拟血量也一起算进显示 */
-    private double[] totals(Player p) {
-        double health = p.getHealth();
-        double max = p.getMaxHealth();
-        try {
-            org.bukkit.plugin.Plugin isw = Bukkit.getPluginManager().getPlugin("ItemSword");
-            if (isw != null) {
-                health += ((Double) isw.getClass().getMethod("getVirtual", Player.class).invoke(isw, p));
-                max += ((Double) isw.getClass().getMethod("getBonusMax", Player.class).invoke(isw, p));
-            }
-        } catch (Throwable ignored) {
-        }
-        return new double[]{health, max};
     }
 
     private int cpsOf(Player p) {
@@ -245,6 +234,34 @@ public class HealthDisplay implements Listener {
             return String.valueOf((int) Math.rint(v));
         }
         return String.format("%.1f", v);
+    }
+
+    private void installFilter(Player p) {
+        try {
+            Object handle = p.getClass().getMethod("getHandle").invoke(p);
+            Object conn = handle.getClass().getField("playerConnection").get(handle);
+            Object nm = conn.getClass().getField("networkManager").get(conn);
+            io.netty.channel.Channel channel = (io.netty.channel.Channel) nm.getClass().getField("channel").get(nm);
+            if (channel.pipeline().get("dsh_health") == null) {
+                channel.pipeline().addFirst("dsh_health", new HealthFilter());
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static class HealthFilter extends io.netty.channel.ChannelDuplexHandler {
+        static final java.util.Set<Object> ALLOW =
+                java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<Object, Boolean>());
+
+        @Override
+        public void write(io.netty.channel.ChannelHandlerContext ctx, Object msg,
+                          io.netty.channel.ChannelPromise promise) throws Exception {
+            if (msg instanceof PacketPlayOutUpdateHealth && !ALLOW.remove(msg)) {
+                promise.setSuccess();
+                return;
+            }
+            super.write(ctx, msg, promise);
+        }
     }
 
     private void sendActionBar(Player p, String text) throws Exception {
