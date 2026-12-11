@@ -182,23 +182,16 @@ public class HealthDisplay implements Listener {
 
     private void updateHealthPackets(Player p, boolean full) {
         if (!fakeHearts) {
-            // 不伪造血条：交给原版自己同步，回血/受伤都不会闪红，也不会误判死亡
             removeFilter(p);
             return;
         }
         installFilter(p);
-        double max = realMax(p);
-        double health = Math.max(0, Math.min(p.getHealth(), max));
-        // 客户端显示两排共 20 颗心（maxHealth 40）
-        float shown = (float) Math.min(40.0, health * 40.0 / max);
         try {
-            if (full) {
-                sendPacket(p, new PacketPlayOutUpdateAttributes(p.getEntityId(),
-                        java.util.Collections.singletonList(new FakeAttribute())));
-            }
-            PacketPlayOutUpdateHealth hp = new PacketPlayOutUpdateHealth(shown, p.getFoodLevel(), p.getSaturation());
-            HealthFilter.ALLOW.add(hp);
-            sendPacket(p, hp);
+            // 只补发"客户端上限=40"的属性包；血量包不自己发，改为在 netty 层把服务端的血量包改写成分段缩放值
+            PacketPlayOutUpdateAttributes attr = new PacketPlayOutUpdateAttributes(p.getEntityId(),
+                    java.util.Collections.singletonList(new FakeAttribute()));
+            HealthFilter.ALLOW.add(attr);
+            sendPacket(p, attr);
         } catch (Throwable t) {
             if (!warned) {
                 warned = true;
@@ -216,26 +209,11 @@ public class HealthDisplay implements Listener {
 
     private String render(String template, Player p) {
         String s = template == null ? "" : template;
-        double[] totals = totals(p);
         s = s.replace("%player%", p.getName());
-        s = s.replace("%health%", fmt(totals[0]));
-        s = s.replace("%max-health%", fmt(totals[1]));
+        s = s.replace("%health%", fmt(p.getHealth()));
+        s = s.replace("%max-health%", fmt(realMax(p)));
         s = s.replace("%cps%", String.valueOf(cpsOf(p)));
         return s;
-    }
-
-    private double[] totals(Player p) {
-        double health = p.getHealth();
-        double max = p.getMaxHealth();
-        try {
-            org.bukkit.plugin.Plugin isw = Bukkit.getPluginManager().getPlugin("ItemSword");
-            if (isw != null) {
-                health += ((Double) isw.getClass().getMethod("getVirtual", Player.class).invoke(isw, p));
-                max += ((Double) isw.getClass().getMethod("getBonusMax", Player.class).invoke(isw, p));
-            }
-        } catch (Throwable ignored) {
-        }
-        return new double[]{health, max};
     }
 
     private int cpsOf(Player p) {
@@ -257,7 +235,7 @@ public class HealthDisplay implements Listener {
             Object nm = conn.getClass().getField("networkManager").get(conn);
             io.netty.channel.Channel channel = (io.netty.channel.Channel) nm.getClass().getField("channel").get(nm);
             if (channel.pipeline().get("dsh_health") == null) {
-                channel.pipeline().addFirst("dsh_health", new HealthFilter());
+                channel.pipeline().addFirst("dsh_health", new HealthFilter(p));
             }
         } catch (Throwable ignored) {
         }
@@ -279,13 +257,32 @@ public class HealthDisplay implements Listener {
     public static class HealthFilter extends io.netty.channel.ChannelDuplexHandler {
         static final java.util.Set<Object> ALLOW =
                 java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<Object, Boolean>());
+        private static java.lang.reflect.Field healthField;
+        private final Player player;
+
+        public HealthFilter(Player player) {
+            this.player = player;
+        }
 
         @Override
         public void write(io.netty.channel.ChannelHandlerContext ctx, Object msg,
                           io.netty.channel.ChannelPromise promise) throws Exception {
-            if (msg instanceof PacketPlayOutUpdateHealth && !ALLOW.remove(msg)) {
-                promise.setSuccess();
-                return;
+            try {
+                if (msg instanceof PacketPlayOutUpdateHealth) {
+                    if (healthField == null) {
+                        healthField = PacketPlayOutUpdateHealth.class.getDeclaredField("a");
+                        healthField.setAccessible(true);
+                    }
+                    float real = healthField.getFloat(msg);
+                    float scaled = (float) Math.min(40.0, real * 40.0 / Math.max(1.0, player.getMaxHealth()));
+                    healthField.setFloat(msg, scaled);
+                } else if (msg instanceof PacketPlayOutUpdateAttributes) {
+                    if (!ALLOW.remove(msg)) {
+                        promise.setSuccess();
+                        return;
+                    }
+                }
+            } catch (Throwable ignored) {
             }
             super.write(ctx, msg, promise);
         }
