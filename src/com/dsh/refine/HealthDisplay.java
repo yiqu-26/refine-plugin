@@ -48,7 +48,7 @@ public class HealthDisplay implements Listener {
     private int updateTicks = 10;
     private String actionBar = "&c\u2764 &a%health% &7/ &c%max-health%";
     /** true=把客户端血条固定成两排(伪造 maxHealth)；false=按真实上限显示，不会出现回血闪红 */
-    private boolean fakeHearts = false;
+    private boolean fakeHearts = true;
 
     public HealthDisplay(RefinePlugin plugin) {
         this.plugin = plugin;
@@ -59,7 +59,7 @@ public class HealthDisplay implements Listener {
         enabled = cfg.getBoolean("enabled", true);
         updateTicks = Math.max(1, cfg.getInt("update-ticks", 10));
         actionBar = cfg.getString("action-bar", "&c\u2764 &a%health% &7/ &c%max-health%");
-        fakeHearts = cfg.getBoolean("fake-hearts", false);
+        fakeHearts = cfg.getBoolean("fake-hearts", true);
         try {
             cfg.set("hologram", null);
             cfg.set("nametag-suffix", null);
@@ -200,10 +200,8 @@ public class HealthDisplay implements Listener {
             // 平时回血/受伤完全走服务端原生包（被 netty 改写），避免和原生包抢时序造成闪红
             double max = realMax(p);
             Double prevMax = lastMax.get(p.getUniqueId());
-            Long last = lastRefresh.get(p.getUniqueId());
             long now = System.currentTimeMillis();
-            boolean periodic = last == null || now - last > 2000L;
-            if (prevMax == null || Math.abs(prevMax - max) > 0.001 || periodic) {
+            if (prevMax == null || Math.abs(prevMax - max) > 0.001) {
                 final double real = Math.max(0, Math.min(p.getHealth(), max));
                 final float shown = quantize(real * 40.0 / max);
                 final Player target = p;
@@ -295,6 +293,7 @@ public class HealthDisplay implements Listener {
                 java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<Object, Boolean>());
         private static java.lang.reflect.Field healthField;
         private final Player player;
+        private boolean attrSent = false;
 
         public HealthFilter(Player player) {
             this.player = player;
@@ -308,6 +307,13 @@ public class HealthDisplay implements Listener {
                     if (ALLOW.remove(msg)) {
                         super.write(ctx, msg, promise);
                         return;
+                    }
+                    // 第一条血量包之前先补一条 maxHealth=40 的属性包，保证客户端先有两排上限
+                    if (!attrSent) {
+                        attrSent = true;
+                        PacketPlayOutUpdateAttributes fakeAttr = new PacketPlayOutUpdateAttributes(player.getEntityId(),
+                                java.util.Collections.singletonList(new FakeAttribute()));
+                        ctx.write(fakeAttr);
                     }
                     if (healthField == null) {
                         healthField = PacketPlayOutUpdateHealth.class.getDeclaredField("a");

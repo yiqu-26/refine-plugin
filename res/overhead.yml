@@ -10,7 +10,7 @@ update-ticks: 5
 # 是否把客户端血条固定成两排 20 颗心（伪造 maxHealth）
 # 注意：开启后服务端每次回血发包会让客户端误判为掉血，出现"回血闪红"；
 # 关闭则血条按真实生命上限显示，不会有闪红
-fake-hearts: false
+fake-hearts: true
 
 # 物品栏上方居中显示
 action-bar: "&c\u2764 &a%health% &7/ &c%max-health%"
