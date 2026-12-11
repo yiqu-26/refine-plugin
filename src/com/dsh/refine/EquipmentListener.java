@@ -9,6 +9,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -154,6 +155,11 @@ public class EquipmentListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDamaged(EntityDamageEvent event) {
+        if (event.getCause() == DamageCause.STARVATION && event.getEntity() instanceof Player
+                && plugin.isDisableStarvation()) {
+            event.setCancelled(true);
+            return;
+        }
         if (!(event.getEntity() instanceof Player)) {
             return;
         }

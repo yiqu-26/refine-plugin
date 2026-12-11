@@ -42,6 +42,7 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
 
     private int refineSeconds = 8;
     private int failLoss = 1;
+    private boolean disableStarvation = true;
 
     @Override
     public void onEnable() {
@@ -116,6 +117,7 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
         refineSeconds = Math.max(1, cfg.getInt("settings.refine-seconds", 8));
         starTable.maxStars = Math.max(1, cfg.getInt("settings.max-stars", 18));
         failLoss = Math.max(0, cfg.getInt("settings.fail-star-loss", 1));
+        disableStarvation = cfg.getBoolean("settings.disable-starvation", true);
 
         List<String> weaponAttrs = cfg.getStringList("attribute-limits.weapon");
         if (!weaponAttrs.isEmpty()) {
@@ -371,6 +373,10 @@ public class RefinePlugin extends JavaPlugin implements CommandExecutor, TabComp
 
     public int getMaxStars() {
         return starTable.maxStars;
+    }
+
+    public boolean isDisableStarvation() {
+        return disableStarvation;
     }
 
     public int getFailLoss() {

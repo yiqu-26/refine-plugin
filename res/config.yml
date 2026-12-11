@@ -6,6 +6,8 @@ settings:
   max-stars: 30
   # 淬炼失败掉几星
   fail-star-loss: 1
+  # 关闭饿死掉血（饥饿仍然会掉，但不会扣血）
+  disable-starvation: true
 
 # 可淬炼的物品，支持 Material 名称（如 DIAMOND_SWORD）或数字 ID（如 276）
 refinable-items:
