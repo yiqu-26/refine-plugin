@@ -37,6 +37,7 @@ public class HealthDisplay implements Listener {
     private final RefinePlugin plugin;
     private final Map<UUID, Float> lastShown = new HashMap<UUID, Float>();
     private final Map<UUID, Double> lastMax = new HashMap<UUID, Double>();
+    private final Map<UUID, Long> lastRefresh = new HashMap<UUID, Long>();
     private final Map<UUID, Integer> swings = new HashMap<UUID, Integer>();
     private final Map<UUID, Integer> cps = new HashMap<UUID, Integer>();
     private BukkitTask task;
@@ -199,14 +200,28 @@ public class HealthDisplay implements Listener {
             // 平时回血/受伤完全走服务端原生包（被 netty 改写），避免和原生包抢时序造成闪红
             double max = realMax(p);
             Double prevMax = lastMax.get(p.getUniqueId());
-            if (prevMax == null || Math.abs(prevMax - max) > 0.001) {
-                double real = Math.max(0, Math.min(p.getHealth(), max));
-                float shown = quantize(real * 40.0 / max);
-                PacketPlayOutUpdateHealth hp = new PacketPlayOutUpdateHealth(shown, p.getFoodLevel(), p.getSaturation());
-                HealthFilter.ALLOW.add(hp);
-                sendPacket(p, hp);
+            Long last = lastRefresh.get(p.getUniqueId());
+            long now = System.currentTimeMillis();
+            boolean periodic = last == null || now - last > 2000L;
+            if (prevMax == null || Math.abs(prevMax - max) > 0.001 || periodic) {
+                final double real = Math.max(0, Math.min(p.getHealth(), max));
+                final float shown = quantize(real * 40.0 / max);
+                final Player target = p;
+                // 延后 1 tick 发，确保客户端先把 maxHealth=40 的属性包处理完，避免血量被旧上限截断
+                Bukkit.getScheduler().runTask(plugin, new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            PacketPlayOutUpdateHealth hp = new PacketPlayOutUpdateHealth(shown, target.getFoodLevel(), target.getSaturation());
+                            HealthFilter.ALLOW.add(hp);
+                            sendPacket(target, hp);
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                });
                 lastShown.put(p.getUniqueId(), shown);
                 lastMax.put(p.getUniqueId(), max);
+                lastRefresh.put(p.getUniqueId(), now);
             }
         } catch (Throwable t) {
             if (!warned) {
