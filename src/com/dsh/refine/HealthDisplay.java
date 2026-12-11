@@ -188,8 +188,9 @@ public class HealthDisplay implements Listener {
         installFilter(p);
         try {
             // 只补发"客户端上限=40"的属性包；血量包不自己发，改为在 netty 层把服务端的血量包改写成分段缩放值
+            double clientMax = Math.min(40.0, realMax(p));
             PacketPlayOutUpdateAttributes attr = new PacketPlayOutUpdateAttributes(p.getEntityId(),
-                    java.util.Collections.singletonList(new FakeAttribute()));
+                    java.util.Collections.singletonList(new FakeAttribute(clientMax)));
             HealthFilter.ALLOW.add(attr);
             sendPacket(p, attr);
         } catch (Throwable t) {
@@ -274,8 +275,10 @@ public class HealthDisplay implements Listener {
                         healthField.setAccessible(true);
                     }
                     float real = healthField.getFloat(msg);
-                    float scaled = (float) Math.min(40.0, real * 40.0 / Math.max(1.0, player.getMaxHealth()));
-                    healthField.setFloat(msg, scaled);
+                    // 上限低于 40 就按真实上限显示；上限超过 40 时客户端固定两排，血量超过 40 按满算
+                    float clientMax = (float) Math.min(40.0, Math.max(1.0, player.getMaxHealth()));
+                    float shown = Math.min(real, clientMax);
+                    healthField.setFloat(msg, shown);
                 } else if (msg instanceof PacketPlayOutUpdateAttributes) {
                     if (!ALLOW.remove(msg)) {
                         promise.setSuccess();
@@ -310,12 +313,18 @@ public class HealthDisplay implements Listener {
     }
 
     private static class FakeAttribute implements AttributeInstance {
+        private final double max;
+
+        FakeAttribute(double max) {
+            this.max = max;
+        }
+
         public IAttribute getAttribute() {
             return GenericAttributes.maxHealth;
         }
 
         public double b() {
-            return 40.0;
+            return max;
         }
 
         public void setValue(double d) {
