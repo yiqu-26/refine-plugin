@@ -216,11 +216,26 @@ public class HealthDisplay implements Listener {
 
     private String render(String template, Player p) {
         String s = template == null ? "" : template;
+        double[] totals = totals(p);
         s = s.replace("%player%", p.getName());
-        s = s.replace("%health%", fmt(p.getHealth()));
-        s = s.replace("%max-health%", fmt(realMax(p)));
+        s = s.replace("%health%", fmt(totals[0]));
+        s = s.replace("%max-health%", fmt(totals[1]));
         s = s.replace("%cps%", String.valueOf(cpsOf(p)));
         return s;
+    }
+
+    private double[] totals(Player p) {
+        double health = p.getHealth();
+        double max = p.getMaxHealth();
+        try {
+            org.bukkit.plugin.Plugin isw = Bukkit.getPluginManager().getPlugin("ItemSword");
+            if (isw != null) {
+                health += ((Double) isw.getClass().getMethod("getVirtual", Player.class).invoke(isw, p));
+                max += ((Double) isw.getClass().getMethod("getBonusMax", Player.class).invoke(isw, p));
+            }
+        } catch (Throwable ignored) {
+        }
+        return new double[]{health, max};
     }
 
     private int cpsOf(Player p) {
