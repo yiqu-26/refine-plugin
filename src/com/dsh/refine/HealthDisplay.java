@@ -36,6 +36,7 @@ public class HealthDisplay implements Listener {
 
     private final RefinePlugin plugin;
     private final Map<UUID, Float> lastShown = new HashMap<UUID, Float>();
+    private final Map<UUID, Double> lastMax = new HashMap<UUID, Double>();
     private final Map<UUID, Integer> swings = new HashMap<UUID, Integer>();
     private final Map<UUID, Integer> cps = new HashMap<UUID, Integer>();
     private BukkitTask task;
@@ -188,14 +189,24 @@ public class HealthDisplay implements Listener {
         }
         installFilter(p);
         try {
-            double real = Math.max(0, Math.min(p.getHealth(), realMax(p)));
-            float shown = quantize(real * 40.0 / realMax(p));
-            Float prev = lastShown.get(p.getUniqueId());
-            if (prev == null || Math.abs(prev - shown) > 0.001) {
+            // 每轮都补发"客户端上限=40"的属性包，确保血条始终两排
+            PacketPlayOutUpdateAttributes attr = new PacketPlayOutUpdateAttributes(p.getEntityId(),
+                    java.util.Collections.singletonList(new FakeAttribute()));
+            HealthFilter.ALLOW.add(attr);
+            sendPacket(p, attr);
+
+            // 只在“上限发生变化”（穿/脱装备）时补一条缩放血量包；
+            // 平时回血/受伤完全走服务端原生包（被 netty 改写），避免和原生包抢时序造成闪红
+            double max = realMax(p);
+            Double prevMax = lastMax.get(p.getUniqueId());
+            if (prevMax == null || Math.abs(prevMax - max) > 0.001) {
+                double real = Math.max(0, Math.min(p.getHealth(), max));
+                float shown = quantize(real * 40.0 / max);
                 PacketPlayOutUpdateHealth hp = new PacketPlayOutUpdateHealth(shown, p.getFoodLevel(), p.getSaturation());
                 HealthFilter.ALLOW.add(hp);
                 sendPacket(p, hp);
                 lastShown.put(p.getUniqueId(), shown);
+                lastMax.put(p.getUniqueId(), max);
             }
         } catch (Throwable t) {
             if (!warned) {
