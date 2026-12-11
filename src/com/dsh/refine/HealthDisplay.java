@@ -189,9 +189,15 @@ public class HealthDisplay implements Listener {
         try {
             // 只补发"客户端上限=40"的属性包；血量包不自己发，改为在 netty 层把服务端的血量包改写成分段缩放值
             PacketPlayOutUpdateAttributes attr = new PacketPlayOutUpdateAttributes(p.getEntityId(),
-                    java.util.Collections.singletonList(new FakeAttribute(40.0)));
+                    java.util.Collections.singletonList(new FakeAttribute()));
             HealthFilter.ALLOW.add(attr);
             sendPacket(p, attr);
+            // 上限变化时服务端不会主动发血量包，这里每轮补一条缩放后的血量包，保证穿/脱装备立即刷新
+            double real = Math.max(0, Math.min(p.getHealth(), realMax(p)));
+            float shown = (float) Math.min(40.0, real * 40.0 / realMax(p));
+            PacketPlayOutUpdateHealth hp = new PacketPlayOutUpdateHealth(shown, p.getFoodLevel(), p.getSaturation());
+            HealthFilter.ALLOW.add(hp);
+            sendPacket(p, hp);
         } catch (Throwable t) {
             if (!warned) {
                 warned = true;
@@ -269,14 +275,17 @@ public class HealthDisplay implements Listener {
                           io.netty.channel.ChannelPromise promise) throws Exception {
             try {
                 if (msg instanceof PacketPlayOutUpdateHealth) {
+                    if (ALLOW.remove(msg)) {
+                        super.write(ctx, msg, promise);
+                        return;
+                    }
                     if (healthField == null) {
                         healthField = PacketPlayOutUpdateHealth.class.getDeclaredField("a");
                         healthField.setAccessible(true);
                     }
                     float real = healthField.getFloat(msg);
-                    // 客户端固定两排（上限 40）；血条填充 = 真实血量 / 真实上限 * 40，按比例缩放
-                    float shown = (float) Math.min(40.0, real * 40.0 / Math.max(1.0, player.getMaxHealth()));
-                    healthField.setFloat(msg, shown);
+                    float scaled = (float) Math.min(40.0, real * 40.0 / Math.max(1.0, player.getMaxHealth()));
+                    healthField.setFloat(msg, scaled);
                 } else if (msg instanceof PacketPlayOutUpdateAttributes) {
                     if (!ALLOW.remove(msg)) {
                         promise.setSuccess();
@@ -311,18 +320,12 @@ public class HealthDisplay implements Listener {
     }
 
     private static class FakeAttribute implements AttributeInstance {
-        private final double max;
-
-        FakeAttribute(double max) {
-            this.max = max;
-        }
-
         public IAttribute getAttribute() {
             return GenericAttributes.maxHealth;
         }
 
         public double b() {
-            return max;
+            return 40.0;
         }
 
         public void setValue(double d) {
